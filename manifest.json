@@ -1,0 +1,24 @@
+{
+  "name": "MacroPulse India v3.0 \u2014 Intermarket, MCX Parity & Options PWA",
+  "short_name": "MacroPulse",
+  "description": "Institutional pre-market global intermarket analysis, NSE sector rotation, MCX INR-parity commodities, and 3-gate FYERS v3 options scanner.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FFFFFF",
+  "categories": [
+    "finance",
+    "business",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

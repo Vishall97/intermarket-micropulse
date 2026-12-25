@@ -1,0 +1,19 @@
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+
+/sw.js
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/api/fyers-auth
+  Cache-Control: no-store
+
+/api/fyers-quotes
+  Cache-Control: no-store
+
+/api/fyers-option-chain
+  Cache-Control: no-store
+
+/api/llm-brief
+  Cache-Control: no-store

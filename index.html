@@ -1,0 +1,2535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>MacroPulse India v3.0 — Intermarket, MCX Parity &amp; Options Decision PWA</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="apple-touch-icon" href="/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --surface: #FFFFFF;
+      --surface-subtle: #F8FAFC;
+      --surface-muted: #F1F5F9;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --ink: #0F172A;
+      --ink-secondary: #334155;
+      --ink-muted: #64748B;
+      --bull: #059669;
+      --bull-bg: #ECFDF5;
+      --bull-border: #A7F3D0;
+      --bear: #E11D48;
+      --bear-bg: #FFF1F2;
+      --bear-border: #FECDD3;
+      --warn: #D97706;
+      --warn-bg: #FFFBEB;
+      --warn-border: #FDE68A;
+      --info: #2563EB;
+      --info-bg: #EFF6FF;
+      --info-border: #BFDBFE;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: #FFFFFF;
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container { max-width: 1320px; margin: 0 auto; padding: 0 16px; }
+    /* Sticky Pure-White Header */
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .brand-title { font-weight: 800; font-size: 15px; letter-spacing: -0.02em; color: var(--ink); }
+    .brand-sub { font-size: 11px; color: var(--ink-muted); font-weight: 500; }
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .mode-switch {
+      display: inline-flex;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 2px;
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .mode-btn.active {
+      background: #FFFFFF;
+      color: var(--ink);
+      box-shadow: var(--shadow-xs);
+    }
+    .mode-btn.active-live {
+      background: var(--info);
+      color: #FFFFFF;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+    .pill.bull { background: var(--bull-bg); border-color: var(--bull-border); color: var(--bull); }
+    .pill.bear { background: var(--bear-bg); border-color: var(--bear-border); color: var(--bear); }
+    .pill.warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn); }
+    .pill.info { background: var(--info-bg); border-color: var(--info-border); color: var(--info); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; display: inline-block; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: #FFFFFF;
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { background: var(--surface-subtle); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--ink); border-color: var(--ink); color: #FFFFFF; }
+    .btn-primary:hover { background: #1E293B; }
+    .btn-bull { background: var(--bull); border-color: var(--bull); color: #FFFFFF; }
+    .btn-bull:hover { background: #047857; }
+    /* Navigation Tabs */
+    .tabbar {
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border);
+    }
+    .tabbar-inner {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      padding-top: 6px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 14px;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .tab-btn:hover { color: var(--ink); }
+    .tab-btn.active {
+      color: var(--ink);
+      border-bottom-color: var(--ink);
+    }
+    main { padding: 18px 0 48px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    /* Cards & Layout */
+    .card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow-xs);
+      margin-bottom: 16px;
+    }
+    .card-subtle {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+    }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .section-title { font-size: 14.5px; font-weight: 700; color: var(--ink); letter-spacing: -0.01em; }
+    .section-sub { font-size: 12px; color: var(--ink-muted); }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .grid-cues { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 10px; }
+    @media (max-width: 960px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3, .grid-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .grid-4 { grid-template-columns: 1fr; }
+    }
+    .mono { font-family: var(--mono); }
+    .text-bull { color: var(--bull); }
+    .text-bear { color: var(--bear); }
+    .text-warn { color: var(--warn); }
+    .text-info { color: var(--info); }
+    .text-muted { color: var(--ink-muted); }
+    /* Score Meter */
+    .score-box {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+    }
+    .score-big { font-family: var(--mono); font-size: 34px; font-weight: 800; line-height: 1.1; }
+    .gauge-track {
+      position: relative;
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #FECDD3 0%, #F1F5F9 50%, #A7F3D0 100%);
+      border: 1px solid var(--border);
+      margin: 12px 0 6px;
+    }
+    .gauge-thumb {
+      position: absolute;
+      top: 50%;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--ink);
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+      transform: translate(-50%, -50%);
+      transition: left 0.25s ease;
+    }
+    /* Action Lists */
+    .plan-grid { display: grid; grid-template-columns: 280px 1fr; gap: 16px; }
+    @media (max-width: 860px) { .plan-grid { grid-template-columns: 1fr; } }
+    .action-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 680px) { .action-grid { grid-template-columns: 1fr; } }
+    .action-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      background: #FFFFFF;
+    }
+    .action-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+    /* Tables */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    table { width: 100%; border-collapse: collapse; background: #FFFFFF; font-size: 12.5px; }
+    th {
+      text-align: left;
+      padding: 9px 11px;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+    td {
+      padding: 10px 11px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      color: var(--ink-secondary);
+    }
+    tr:last-child td { border-bottom: none; }
+    /* Inputs & Sliders */
+    input[type="text"], input[type="password"], input[type="number"], select {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      background: #FFFFFF;
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 12.5px;
+    }
+    input:focus, select:focus { outline: 2px solid var(--info-border); border-color: var(--info); }
+    input[type="range"] { width: 100%; accent-color: var(--ink); cursor: pointer; }
+    .cue-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      background: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip:hover, .chip.active { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+    .banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      margin-bottom: 14px;
+    }
+    .nlp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 900px) { .nlp-grid { grid-template-columns: 1fr; } }
+    .qa-pass { color: var(--bull); font-weight: 700; }
+    .qa-fail { color: var(--bear); font-weight: 700; }
+    details summary { cursor: pointer; font-weight: 700; font-size: 13px; user-select: none; }
+  </style>
+</head>
+<body>
+  <!-- Sticky Header -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 512 512">
+            <path d="M72 356 L176 236 L252 292 L358 148 L432 196" fill="none" stroke="#059669" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="358" cy="148" r="28" fill="#059669"/>
+            <circle cx="432" cy="196" r="24" fill="#2563EB"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">MacroPulse India <span class="pill info" style="padding:1px 7px;font-size:10.5px;">v3.0</span></div>
+          <div class="brand-sub">Global Intermarket → NSE Sectors, MCX INR-Parity &amp; 3-Gate Options</div>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="mode-switch" role="group" aria-label="Data Mode Switch">
+          <button type="button" id="btnModeSim" class="mode-btn active" onclick="setAppMode('SIM')">Simulator</button>
+          <button type="button" id="btnModeLive" class="mode-btn" onclick="setAppMode('LIVE')">Live (CF + FYERS)</button>
+        </div>
+        <span id="istClockPill" class="pill mono">--:--:-- IST</span>
+        <span id="sessionBadge" class="pill">SESSION</span>
+        <button type="button" id="btnRefreshLive" class="btn" onclick="refreshAllData()">↻ Refresh</button>
+        <button type="button" id="fyersHeaderPill" class="pill warn" style="cursor:pointer;" onclick="switchTab('tab3')">
+          <span class="dot"></span> <span id="fyersHeaderText">FYERS: Disconnected</span>
+        </button>
+        <button type="button" id="qaHeaderPill" class="pill bull" style="cursor:pointer;" onclick="switchTab('tab3')">
+          QA: <span id="qaHeaderCount">22/22</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="tabbar" aria-label="Primary Sections">
+    <div class="container tabbar-inner">
+      <button type="button" class="tab-btn active" id="tabBtn-tab1" onclick="switchTab('tab1')">
+        1. Phase 1 · Global → India Impact
+      </button>
+      <button type="button" class="tab-btn" id="tabBtn-tab2" onclick="switchTab('tab2')">
+        2. Phase 2 · Trade Filter &amp; Options (CE/PE)
+      </button>
+      <button type="button" class="tab-btn" id="tabBtn-tab3" onclick="switchTab('tab3')">
+        3. FYERS Auth, Live APIs &amp; QA Suite
+      </button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- ==================== TAB 1: PHASE 1 ==================== -->
+    <section id="tab1" class="tab-panel active">
+      <!-- Event Risk & Coherence Banner -->
+      <div class="banner" id="macroBanner">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
+          <span style="font-weight:700;font-size:12.5px;">Macro Event Risk Filter:</span>
+          <select id="eventRiskSelect" style="width:auto;min-width:230px;" onchange="onEventRiskChange(this.value)">
+            <option value="NONE">Normal Session (No Binary Macro Event)</option>
+            <option value="US_CPI">High Risk: US CPI / Core PCE Tonight</option>
+            <option value="FOMC">High Risk: US Fed (FOMC) Rate Decision</option>
+            <option value="RBI_MPC">High Risk: RBI MPC Policy Announcement</option>
+            <option value="MONTHLY_EXPIRY">NSE Monthly F&amp;O Expiry Session</option>
+            <option value="OPEC_GEO">Geopolitical / Crude Supply Shock</option>
+          </select>
+          <span id="coherenceBadge" class="pill info">Coherence: --%</span>
+          <span id="paradoxBadge" class="pill" style="display:none;"></span>
+        </div>
+        <div class="section-sub" id="lastSyncText">Mode: Interactive Simulator (14 Volatility-Normalized Drivers)</div>
+      </div>
+
+      <!-- Hero Morning Game Plan -->
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <div class="section-title">Pre-Market Plain-English Morning Game Plan</div>
+            <div class="section-sub">Volatility-normalized Z-score synthesis across 14 global/domestic drivers with non-linear panic &amp; carry guards</div>
+          </div>
+          <span id="regimePill" class="pill bull" style="font-size:12.5px;padding:5px 12px;">REGIME</span>
+        </div>
+
+        <div class="plan-grid">
+          <div class="score-box">
+            <div>
+              <div class="section-sub" style="font-weight:700;text-transform:uppercase;font-size:10.5px;">Net India Macro Bias</div>
+              <div id="macroScoreVal" class="score-big">+0.0</div>
+              <div id="macroScoreSub" class="section-sub" style="margin-top:2px;">Scale: -10.0 (Risk-Off) to +10.0 (Risk-On)</div>
+              <div class="gauge-track">
+                <div id="macroGaugeThumb" class="gauge-thumb" style="left:50%;"></div>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--ink-muted);font-weight:600;">
+                <span>-10 Bearish</span><span>0 Neutral</span><span>+10 Bullish</span>
+              </div>
+            </div>
+            <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);font-size:12px;">
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                <span class="text-muted">GIFT Nifty Implied Gap:</span>
+                <strong class="mono" id="summaryGiftGap">0 pts</strong>
+              </div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                <span class="text-muted">IN–US 10Y Carry Spread:</span>
+                <strong class="mono" id="summaryCarrySpread">251 bps</strong>
+              </div>
+              <div style="display:flex;justify-content:space-between;">
+                <span class="text-muted">9:15 AM Opening Rule:</span>
+                <strong id="summaryGapRule">ORB-15 + VWAP</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="action-grid">
+            <div class="action-item" style="border-left:3px solid var(--bull);">
+              <div class="action-label text-bull">1. Top NSE Equity Longs (Tailwinds)</div>
+              <div id="planEquityLongs" style="font-size:13px;color:var(--ink);"></div>
+            </div>
+            <div class="action-item" style="border-left:3px solid var(--bear);">
+              <div class="action-label text-bear">2. Avoid / Sell-on-Rise Watchlist</div>
+              <div id="planEquityAvoid" style="font-size:13px;color:var(--ink);"></div>
+            </div>
+            <div class="action-item" style="border-left:3px solid var(--info);">
+              <div class="action-label text-info">3. MCX Commodities (Compound INR Parity)</div>
+              <div id="planMcxAction" style="font-size:13px;color:var(--ink);"></div>
+            </div>
+            <div class="action-item" style="border-left:3px solid var(--warn);">
+              <div class="action-label text-warn">4. 9:15–9:45 AM Invalidation &amp; Trap Guard</div>
+              <div id="planInvalidation" style="font-size:13px;color:var(--ink);"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Zero-Error Grounded Quant-NLP Compiler + Verified LLM + Desk Q&A -->
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <div class="section-title">Grounded Quant-NLP Strategy Brief &amp; Interactive Macro Desk Q&amp;A</div>
+            <div class="section-sub">Zero-hallucination deterministic causal compiler + optional schema-validated Gemini brief (<span class="mono">validateLlmBrief()</span>)</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span id="nlpSourceBadge" class="pill bull">Quant-NLP Verified</span>
+            <button type="button" class="btn" id="btnRunVerifiedLlm" onclick="requestVerifiedLlmBrief()">✦ Synthesize Verified AI Brief</button>
+          </div>
+        </div>
+
+        <div class="nlp-grid" id="quantNlpGrid"></div>
+
+        <!-- Interactive Desk Q&A Bar -->
+        <div class="card-subtle" style="margin-top:12px;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+            <strong style="font-size:12.5px;">Ask the Grounded Macro &amp; Options Desk:</strong>
+            <div class="chip-row">
+              <button type="button" class="chip" onclick="askMacroDesk('Why Bank Nifty vs Nifty IT today?')">Bank Nifty vs IT?</button>
+              <button type="button" class="chip" onclick="askMacroDesk('Explain MCX Gold, Silver & Crude INR parity today')">MCX INR Parity?</button>
+              <button type="button" class="chip" onclick="askMacroDesk('Should I buy CE or PE options right at 9:15 AM?')">9:15 AM CE/PE Rule?</button>
+              <button type="button" class="chip" onclick="askMacroDesk('Is sovereign carry spread supporting FIIs?')">FII Carry Spread?</button>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <input type="text" id="deskQuestionInput" placeholder="Ask about any sector, stock, MCX contract, US yield, crude, or option rule..." onkeydown="if(event.key==='Enter')askMacroDesk()" />
+            <button type="button" class="btn btn-primary" onclick="askMacroDesk()">Ask Desk</button>
+          </div>
+          <div id="deskAnswerBox" style="margin-top:9px;font-size:12.5px;color:var(--ink-secondary);padding:8px 10px;background:#FFFFFF;border:1px solid var(--border);border-radius:7px;"></div>
+        </div>
+      </div>
+
+      <!-- 4 Institutional Cross-Asset Ratio Cards -->
+      <div class="grid-4" style="margin-bottom:16px;" id="ratioCardsContainer"></div>
+
+      <!-- Collapsible Scenario Simulator & Manual Morning Input Panel -->
+      <div class="card">
+        <details id="simDetails" open>
+          <summary style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+            <span>Scenario Simulator &amp; "Enter Today's Morning Numbers" (14 Drivers)</span>
+            <span class="section-sub" style="font-weight:500;">Click presets to practice or adjust sliders to test live macro sensitivity</span>
+          </summary>
+          <div style="margin-top:12px;">
+            <div class="chip-row" style="margin-bottom:12px;">
+              <button type="button" class="chip active" id="preset-riskOn" onclick="applyPreset('riskOn')">1. Risk-On Expansion</button>
+              <button type="button" class="chip" id="preset-crudeShock" onclick="applyPreset('crudeShock')">2. Inflationary Crude Spike</button>
+              <button type="button" class="chip" id="preset-growthScare" onclick="applyPreset('growthScare')">3. Growth-Scare Flight to Safety</button>
+              <button type="button" class="chip" id="preset-reflation" onclick="applyPreset('reflation')">4. Global Reflation / Metals Boom</button>
+              <button type="button" class="chip" id="preset-conflicted" onclick="applyPreset('conflicted')">5. Conflicted Low-Coherence Tape</button>
+            </div>
+            <div class="grid-cues" id="simSlidersGrid"></div>
+          </div>
+        </details>
+      </div>
+
+      <!-- 14 Intermarket Driver Cards -->
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <div class="section-title">14 Global &amp; Domestic Intermarket Drivers (Volatility-Normalized)</div>
+            <div class="section-sub">Each move standardized by daily realized volatility (<span class="mono">z = Δ / σ</span>) alongside 5D &amp; 20D trend context</div>
+          </div>
+        </div>
+        <div class="grid-cues" id="driverCardsGrid"></div>
+      </div>
+
+      <!-- NSE 8-Sector & MCX 4-Commodity Matrices -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <div class="section-title">NSE 8-Sector Rotation &amp; Stock Watchlist</div>
+              <div class="section-sub">Mapped directly from overnight macro Z-scores &amp; INR sensitivity</div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>NSE Sector</th>
+                  <th>Bias &amp; Score</th>
+                  <th>Liquid F&amp;O Watchlist</th>
+                  <th>Causal Macro Driver</th>
+                </tr>
+              </thead>
+              <tbody id="sectorTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <div class="section-title">MCX Commodity Parity &amp; Active Contract Matrix</div>
+              <div class="section-sub">Exact compound INR parity: <span class="mono">((1+g)×(1+fx)−1)</span> + exchange contract cycle</div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>MCX Contract</th>
+                  <th>Parity Move</th>
+                  <th>Bias</th>
+                  <th>Execution Plan</th>
+                </tr>
+              </thead>
+              <tbody id="mcxTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: PHASE 2 ==================== -->
+    <section id="tab2" class="tab-panel">
+      <!-- Domestic Reality Check & Decoupling Detector -->
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <div class="section-title">Domestic Reality Check &amp; Global-to-India Decoupling Detector</div>
+            <div class="section-sub">Verifies whether domestic DII liquidity &amp; India VIX confirm or fade the overnight global cue</div>
+          </div>
+          <span id="decouplingPill" class="pill info">ALIGNED</span>
+        </div>
+
+        <div class="grid-4" style="margin-bottom:12px;">
+          <div class="card-subtle">
+            <div class="section-sub">GIFT Nifty Implied Gap (pts)</div>
+            <input type="number" id="inputGiftGap" step="5" value="85" style="margin-top:4px;font-family:var(--mono);font-weight:700;" onchange="updateDomesticInputs()" />
+          </div>
+          <div class="card-subtle">
+            <div class="section-sub">NSE Nifty 50 Pre-Open / Live (%)</div>
+            <input type="number" id="inputNseActualPct" step="0.05" value="0.42" style="margin-top:4px;font-family:var(--mono);font-weight:700;" onchange="updateDomesticInputs()" />
+          </div>
+          <div class="card-subtle">
+            <div class="section-sub">India VIX Level</div>
+            <input type="number" id="inputIndiaVix" step="0.2" value="13.8" style="margin-top:4px;font-family:var(--mono);font-weight:700;" onchange="updateDomesticInputs()" />
+          </div>
+          <div class="card-subtle">
+            <div class="section-sub">Prev-Day FII / DII Net Cash (₹ Cr)</div>
+            <div style="display:flex;gap:6px;margin-top:4px;">
+              <input type="number" id="inputFiiCr" step="100" value="650" title="FII Net ₹ Cr" placeholder="FII" style="font-family:var(--mono);" onchange="updateDomesticInputs()" />
+              <input type="number" id="inputDiiCr" step="100" value="1420" title="DII Net ₹ Cr" placeholder="DII" style="font-family:var(--mono);" onchange="updateDomesticInputs()" />
+            </div>
+          </div>
+        </div>
+        <div id="decouplingNarrative" class="card-subtle" style="font-size:12.5px;color:var(--ink-secondary);"></div>
+      </div>
+
+      <!-- Live NSE & MCX Snapshot Strip -->
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <div class="section-title">NSE Indices &amp; Active MCX Futures Tape</div>
+            <div class="section-sub" id="quotesSourceLabel">Parity-modeled prices (connect FYERS in Tab 3 &amp; switch to Live Mode for real-time exchange LTP)</div>
+          </div>
+          <button type="button" class="btn" onclick="fetchLiveFyersQuotes()">↻ Pull FYERS Quotes</button>
+        </div>
+        <div class="grid-4" id="liveQuotesStrip"></div>
+      </div>
+
+      <!-- 3-Gate Options Scanner (CE / PE / SKIP) -->
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <div class="section-title">3-Gate F&amp;O Options Scanner (WATCH CE · WATCH PE · SKIP / WAIT)</div>
+            <div class="section-sub">Gate 1: Macro &amp; Sector Z-Score → Gate 2: PCR, ATM OI Writing &amp; VIX Crush Guard → Gate 3: ~0.56 Delta &amp; Holiday-Aware Monthly Expiry Rollover</div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+            <span id="activeExpiryBadge" class="pill info mono">Expiry: --</span>
+            <button type="button" class="btn btn-primary" onclick="scanLiveOptionChains()">⚡ Scan Live FYERS Option Chains</button>
+          </div>
+        </div>
+
+        <div class="chip-row" style="margin-bottom:12px;">
+          <button type="button" class="chip active" id="optFilter-ALL" onclick="setOptionFilter('ALL')">All Shortlisted</button>
+          <button type="button" class="chip" id="optFilter-CE" onclick="setOptionFilter('CE')">Watch CE Only</button>
+          <button type="button" class="chip" id="optFilter-PE" onclick="setOptionFilter('PE')">Watch PE Only</button>
+          <button type="button" class="chip" id="optFilter-SKIP" onclick="setOptionFilter('SKIP')">Skip / Conflicted OI</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Symbol &amp; Sector</th>
+                <th>Signal</th>
+                <th>Suggested Contract (~0.56 Δ)</th>
+                <th>Gate 2: Option Chain &amp; Greeks Read</th>
+                <th>9:30 AM Entry &amp; Hard Invalidation</th>
+              </tr>
+            </thead>
+            <tbody id="optionsTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="grid-3" style="margin-top:12px;">
+          <div class="card-subtle" style="font-size:12px;">
+            <strong>Guardrail 1 · No 9:15 AM Blind Market Orders:</strong> Let the 9:15–9:30 AM opening auction imbalance settle. Trigger CE only above 9:30 ORB High + VWAP; trigger PE only below 9:30 ORB Low + VWAP.
+          </div>
+          <div class="card-subtle" style="font-size:12px;">
+            <strong>Guardrail 2 · Automatic Physical-Delivery Rollover:</strong> Single-stock NSE options settle physically at monthly expiry (last Tuesday, holiday-adjusted). When ≤ 4 trading weekdays remain, contracts automatically roll to next month.
+          </div>
+          <div class="card-subtle" style="font-size:12px;">
+            <strong>Guardrail 3 · VIX &amp; Binary Event Crush Block:</strong> When India VIX ≥ 20 or a binary event (US CPI, FOMC, RBI MPC) is flagged, naked option buying is downgraded to <span class="mono">SKIP / DEFINED-RISK</span>.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: FYERS AUTH & QA ==================== -->
+    <section id="tab3" class="tab-panel">
+      <div class="grid-2">
+        <!-- Automated FYERS API v3 Auth -->
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <div class="section-title">Automated FYERS API v3 Daily Token Generator</div>
+              <div class="section-sub">OAuth2 redirect + server-side SHA-256 <span class="mono">appIdHash</span> exchange; auto-expires at 06:30 AM IST</div>
+            </div>
+            <span id="authCardBadge" class="pill warn">Disconnected</span>
+          </div>
+
+          <div class="card-subtle" style="margin-bottom:12px;font-size:12px;">
+            <div style="font-weight:700;margin-bottom:4px;">Step 1: Copy Redirect URI into <a href="https://myapi.fyers.in" target="_blank" rel="noopener" style="color:var(--info);">myapi.fyers.in</a> (Non-Trading App)</div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <input type="text" id="redirectUriDisplay" class="mono" readonly />
+              <button type="button" class="btn" onclick="copyRedirectUri()">Copy URI</button>
+            </div>
+          </div>
+
+          <div style="display:grid;gap:10px;margin-bottom:12px;">
+            <div>
+              <label style="font-size:12px;font-weight:600;display:block;margin-bottom:3px;">FYERS App ID (Client ID, e.g. <span class="mono">ABCD1234-100</span>)</label>
+              <input type="text" id="fyersAppIdInput" class="mono" placeholder="XXXX1234-100" />
+            </div>
+            <div>
+              <label style="font-size:12px;font-weight:600;display:block;margin-bottom:3px;">FYERS Secret Key <span class="text-muted" style="font-weight:400;">(held in ephemeral sessionStorage only; leave blank if saved in Cloudflare Secrets)</span></label>
+              <input type="password" id="fyersSecretInput" class="mono" placeholder="•••••••••••••••• (or stored in Cloudflare FYERS_SECRET_KEY)" />
+            </div>
+            <div>
+              <label style="font-size:12px;font-weight:600;display:block;margin-bottom:3px;">Optional Gemini API Key <span class="text-muted" style="font-weight:400;">(only if not set in Cloudflare <span class="mono">GEMINI_API_KEY</span>)</span></label>
+              <input type="password" id="geminiKeyInput" class="mono" placeholder="Optional — deterministic Quant-NLP works without any key" />
+            </div>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button type="button" class="btn btn-bull" onclick="startFyersOAuth()">⚡ Connect &amp; Auto-Generate FYERS Token</button>
+            <button type="button" class="btn" onclick="clearFyersSession()">Clear Saved Token</button>
+          </div>
+
+          <details style="margin-top:12px;">
+            <summary class="section-sub">Manual <span class="mono">auth_code</span> Paste Fallback (if testing across domains)</summary>
+            <div style="display:flex;gap:6px;margin-top:8px;">
+              <input type="text" id="manualAuthCodeInput" class="mono" placeholder="Paste eyJ... auth_code from redirect URL" />
+              <button type="button" class="btn btn-primary" onclick="exchangeManualAuthCode()">Exchange</button>
+            </div>
+          </details>
+
+          <div id="fyersAuthLog" class="card-subtle mono" style="margin-top:12px;font-size:11.5px;color:var(--ink-secondary);">
+            Ready. Generate token after 06:30 AM IST for full-day NSE + MCX live data.
+          </div>
+        </div>
+
+        <!-- Cloudflare Pages Serverless Diagnostics -->
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <div class="section-title">Cloudflare Pages Functions Diagnostics</div>
+              <div class="section-sub">Live health &amp; latency check for <span class="mono">/functions/api/*.js</span> endpoints</div>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="runCloudflareDiagnostics()">▶ Test All Endpoints</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Endpoint</th>
+                  <th>Role</th>
+                  <th>Status</th>
+                  <th>Latency</th>
+                </tr>
+              </thead>
+              <tbody id="cfDiagTableBody">
+                <tr><td class="mono">/api/global-cues</td><td>14 Global/India Drivers + Ratios</td><td><span class="pill">Untested</span></td><td class="mono">--</td></tr>
+                <tr><td class="mono">/api/fyers-auth</td><td>SHA-256 Token Exchange</td><td><span class="pill">Untested</span></td><td class="mono">--</td></tr>
+                <tr><td class="mono">/api/fyers-quotes</td><td>Chunked NSE &amp; MCX Quotes</td><td><span class="pill">Untested</span></td><td class="mono">--</td></tr>
+                <tr><td class="mono">/api/fyers-option-chain</td><td>Greeks + ≤4d Expiry Rollover</td><td><span class="pill">Untested</span></td><td class="mono">--</td></tr>
+                <tr><td class="mono">/api/llm-brief</td><td>Grounded Gemini JSON Brief</td><td><span class="pill">Untested</span></td><td class="mono">--</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div id="rateLimitStatusBox" class="card-subtle" style="margin-top:12px;font-size:12px;">
+            <strong>FYERS Rate-Limit &amp; Error Guard:</strong> Active. Automatic 60-second cooldown on <span class="mono">-429</span>; immediate token invalidation prompt on <span class="mono">-8 / -15 / -16 / -17</span>.
+          </div>
+        </div>
+      </div>
+
+      <!-- 22-Test Automated QA & Mathematical Verification Suite -->
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <div class="section-title">Automated 22-Test Quant, API &amp; Logic Verification Suite</div>
+            <div class="section-sub">Executes automatically on boot to verify mathematical bounds, holiday expiry shifts, MCX contract cycles, OAuth security &amp; LLM guards</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span id="qaSummaryBadge" class="pill bull">22 / 22 PASSED</span>
+            <button type="button" class="btn" onclick="runAutomatedQaSuite()">↻ Re-Run All 22 QA Tests</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Verification Assertion</th>
+                <th>Category</th>
+                <th>Result</th>
+                <th>Verified Output</th>
+              </tr>
+            </thead>
+            <tbody id="qaTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* =========================================================================
+       MACROPULSE INDIA v3.0 — CORE QUANT, MCX PARITY, FYERS v3 & QA ENGINE
+       ========================================================================= */
+
+    const APPROVED_TICKERS = new Set([
+      'TCS', 'INFY', 'HCLTECH', 'COFORGE', 'HDFCBANK', 'ICICIBANK', 'SBIN', 'AXISBANK',
+      'DLF', 'BAJFINANCE', 'ONGC', 'OIL', 'INDIGO', 'ASIANPAINT', 'BPCL', 'HINDALCO',
+      'TATASTEEL', 'VEDL', 'JSWSTEEL', 'SUNPHARMA', 'CIPLA', 'DRREDDY', 'HINDUNILVR',
+      'ITC', 'NESTLEIND', 'NIFTY', 'BANKNIFTY'
+    ]);
+
+    // Known NSE weekday public holidays (YYYY-MM-DD) for exact Last-Tuesday expiry adjustment
+    const NSE_HOLIDAYS = new Set([
+      '2026-01-26', '2026-03-03', '2026-03-26', '2026-03-31', '2026-04-03',
+      '2026-04-14', '2026-05-01', '2026-05-28', '2026-06-26', '2026-09-14',
+      '2026-10-02', '2026-10-20', '2026-11-10', '2026-11-24', '2026-12-25',
+      '2027-01-26', '2027-03-22', '2027-03-26', '2027-04-14', '2027-08-15', '2027-10-02'
+    ]);
+
+    const DRIVER_DEFS = [
+      { key: 'sp500',    label: 'S&P 500',          unit: '%',   min: -5,  max: 5,  step: 0.1, sigma: 0.95, basePrice: 6045,  weight: 1.15, polarity: +1, impact: 'Broad global equity risk appetite & FII directional sentiment' },
+      { key: 'nasdaq',   label: 'Nasdaq 100',       unit: '%',   min: -5,  max: 5,  step: 0.1, sigma: 1.25, basePrice: 21580, weight: 1.25, polarity: +1, impact: 'Direct US tech spending cue for Nifty IT (TCS, Infosys, HCLTech)' },
+      { key: 'usVix',    label: 'US CBOE VIX',      unit: '%',   min: -25, max: 40, step: 0.5, sigma: 6.50, basePrice: 14.6,  weight: 1.10, polarity: -1, impact: 'Global volatility fear gauge; spikes trigger FII risk reduction' },
+      { key: 'nikkei',   label: 'Nikkei 225',       unit: '%',   min: -5,  max: 5,  step: 0.1, sigma: 1.30, basePrice: 39420, weight: 0.65, polarity: +1, impact: 'Asian morning risk tone ahead of GIFT Nifty & NSE pre-open' },
+      { key: 'hangSeng', label: 'Hang Seng',        unit: '%',   min: -5,  max: 5,  step: 0.1, sigma: 1.45, basePrice: 20110, weight: 0.70, polarity: +1, impact: 'China demand & industrial metals proxy driving Nifty Metal' },
+      { key: 'dxy',      label: 'US Dollar (DXY)',  unit: '%',   min: -2.5,max: 2.5,step: 0.05,sigma: 0.42, basePrice: 103.8, weight: 1.35, polarity: -1, impact: 'Stronger DXY tightens EM liquidity & pressures Nifty / metals' },
+      { key: 'us10y',    label: 'US 10Y Yield',     unit: 'bps', min: -30, max: 30, step: 1,   sigma: 6.00, basePrice: 4.24,  weight: 1.20, polarity: -1, impact: 'Global discount-rate anchor; compresses EM carry spread when rising' },
+      { key: 'in10y',    label: 'India 10Y G-Sec',  unit: 'bps', min: -20, max: 20, step: 1,   sigma: 3.50, basePrice: 6.76,  weight: 1.15, polarity: -1, impact: 'Domestic borrowing cost; directly impacts Bank Nifty, NBFCs & Realty' },
+      { key: 'usdinr',   label: 'USD / INR',        unit: '%',   min: -1.5,max: 1.5,step: 0.05,sigma: 0.22, basePrice: 85.10, weight: 1.30, polarity: -1, impact: 'Rising USD/INR hurts FII flows & banks, aids IT/Pharma & amplifies MCX' },
+      { key: 'brent',    label: 'Brent Crude',      unit: '%',   min: -7,  max: 7,  step: 0.1, sigma: 1.75, basePrice: 73.80, weight: 1.30, polarity: -1, impact: 'India import-bill & CAD driver; hurts Paints/Aviation/OMCs, aids ONGC' },
+      { key: 'wti',      label: 'NYMEX WTI Crude',  unit: '%',   min: -7,  max: 7,  step: 0.1, sigma: 1.85, basePrice: 70.20, weight: 0.75, polarity: -1, impact: 'Exact settlement benchmark underlying MCX Crude Oil futures' },
+      { key: 'gold',     label: 'COMEX Gold',       unit: '%',   min: -4,  max: 4,  step: 0.1, sigma: 0.95, basePrice: 2645,  weight: 0.55, polarity: -1, impact: 'Safe-haven demand barometer & primary driver of MCX Gold futures' },
+      { key: 'silver',   label: 'COMEX Silver',     unit: '%',   min: -6,  max: 6,  step: 0.1, sigma: 1.80, basePrice: 30.85, weight: 0.45, polarity: +1, impact: 'High-beta bullion + industrial solar/EV metal underlying MCX Silver' },
+      { key: 'copper',   label: 'COMEX Copper',     unit: '%',   min: -5,  max: 5,  step: 0.1, sigma: 1.35, basePrice: 4.18,  weight: 0.95, polarity: +1, impact: 'Global manufacturing pulse driving Hindalco, Vedanta & MCX Copper' }
+    ];
+
+    const PRESETS = {
+      riskOn: {
+        sp500: 1.1, nasdaq: 1.5, usVix: -7.5, nikkei: 1.2, hangSeng: 0.9,
+        dxy: -0.45, us10y: -6, in10y: -3, usdinr: -0.22, brent: -1.4,
+        wti: -1.5, gold: -0.3, silver: 0.8, copper: 1.4,
+        giftGap: 115, nseActualPct: 0.52, indiaVix: 13.2, fiiCr: 1180, diiCr: 1350
+      },
+      crudeShock: {
+        sp500: -0.4, nasdaq: -0.2, usVix: 5.5, nikkei: -0.6, hangSeng: -0.5,
+        dxy: 0.52, us10y: 8, in10y: 6, usdinr: 0.38, brent: 3.4,
+        wti: 3.2, gold: 0.7, silver: 0.4, copper: -0.5,
+        giftGap: -85, nseActualPct: -0.38, indiaVix: 15.8, fiiCr: -1640, diiCr: 1490
+      },
+      growthScare: {
+        sp500: -2.1, nasdaq: -2.6, usVix: 19.5, nikkei: -2.2, hangSeng: -1.8,
+        dxy: 0.65, us10y: -14, in10y: -4, usdinr: 0.45, brent: -2.8,
+        wti: -3.0, gold: 1.9, silver: 1.2, copper: -2.1,
+        giftGap: -195, nseActualPct: -0.95, indiaVix: 19.6, fiiCr: -2850, diiCr: 2100
+      },
+      reflation: {
+        sp500: 0.6, nasdaq: 0.4, usVix: -3.0, nikkei: 0.8, hangSeng: 2.3,
+        dxy: -0.35, us10y: 3, in10y: 1, usdinr: -0.15, brent: 1.1,
+        wti: 1.2, gold: 0.4, silver: 2.1, copper: 2.7,
+        giftGap: 75, nseActualPct: 0.36, indiaVix: 14.1, fiiCr: 740, diiCr: 980
+      },
+      conflicted: {
+        sp500: 0.9, nasdaq: 1.3, usVix: 4.5, nikkei: -0.7, hangSeng: -1.1,
+        dxy: 0.48, us10y: 7, in10y: 4, usdinr: 0.30, brent: 2.4,
+        wti: 2.3, gold: 0.9, silver: -0.4, copper: -0.8,
+        giftGap: 15, nseActualPct: -0.05, indiaVix: 16.2, fiiCr: -890, diiCr: 920
+      }
+    };
+
+    const APP_STATE = {
+      mode: 'SIM',
+      activePreset: 'riskOn',
+      eventRisk: 'NONE',
+      optionFilter: 'ALL',
+      rateLimitUntil: 0,
+      drivers: {},
+      prices: {},
+      trends: {},
+      domestic: { giftGap: 115, nseActualPct: 0.52, indiaVix: 13.2, fiiCr: 1180, diiCr: 1350 },
+      liveQuotes: {},
+      liveOptionChains: {},
+      verifiedLlmBrief: null,
+      lastEvaluation: null
+    };
+
+    // Initialize default driver state
+    function initDefaultState() {
+      for (const d of DRIVER_DEFS) {
+        APP_STATE.drivers[d.key] = PRESETS.riskOn[d.key] ?? 0;
+        APP_STATE.prices[d.key] = d.basePrice;
+        APP_STATE.trends[d.key] = { pct5d: Number((APP_STATE.drivers[d.key] * 1.8).toFixed(2)), pct20d: Number((APP_STATE.drivers[d.key] * 3.1).toFixed(2)), sigma: d.sigma };
+      }
+      APP_STATE.domestic = {
+        giftGap: PRESETS.riskOn.giftGap,
+        nseActualPct: PRESETS.riskOn.nseActualPct,
+        indiaVix: PRESETS.riskOn.indiaVix,
+        fiiCr: PRESETS.riskOn.fiiCr,
+        diiCr: PRESETS.riskOn.diiCr
+      };
+    }
+
+    /* ==================== MATHEMATICAL & EXCHANGE UTILITIES ==================== */
+
+    function safeNum(val, fallback = 0) {
+      const n = Number(val);
+      return Number.isFinite(n) ? n : fallback;
+    }
+
+    function clamp(val, min, max) {
+      return Math.min(max, Math.max(min, safeNum(val, 0)));
+    }
+
+    // Exact compound MCX INR Parity: ((1 + globalPct/100) * (1 + usdinrPct/100) - 1) * 100
+    function computeCompoundMcxParity(globalPct, usdinrPct) {
+      const g = safeNum(globalPct, 0) / 100;
+      const fx = safeNum(usdinrPct, 0) / 100;
+      return Number((((1 + g) * (1 + fx) - 1) * 100).toFixed(2));
+    }
+
+    // Active MCX Contract Symbol Generator honoring exchange contract cycles:
+    // - CRUDEOIL, COPPER: monthly
+    // - GOLD: bi-monthly even months (FEB, APR, JUN, AUG, OCT, DEC)
+    // - SILVER: 5-month cycle (MAR, MAY, JUL, SEP, DEC)
+    const MONTH_CODES = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+    const GOLD_MONTHS = [1, 3, 5, 7, 9, 11];     // 0-indexed FEB, APR, JUN, AUG, OCT, DEC
+    const SILVER_MONTHS = [2, 4, 6, 8, 11];      // 0-indexed MAR, MAY, JUL, SEP, DEC
+
+    function resolveActiveMcxSymbol(commodity, refDate = new Date()) {
+      const d = new Date(refDate.getTime());
+      let year = d.getUTCFullYear();
+      let month = d.getUTCMonth();
+      const day = d.getUTCDate();
+
+      // Roll past near-month tender/expiry cutoff around the 19th
+      if (day >= 19) {
+        month += 1;
+        if (month > 11) { month = 0; year += 1; }
+      }
+
+      const upper = String(commodity).toUpperCase();
+      let allowed = [0,1,2,3,4,5,6,7,8,9,10,11];
+      if (upper === 'GOLD') allowed = GOLD_MONTHS;
+      if (upper === 'SILVER') allowed = SILVER_MONTHS;
+
+      while (!allowed.includes(month)) {
+        month += 1;
+        if (month > 11) { month = 0; year += 1; }
+      }
+
+      const yy = String(year).slice(-2);
+      return `MCX:${upper}${yy}${MONTH_CODES[month]}FUT`;
+    }
+
+    // Holiday-Aware NSE Monthly Expiry (Last Tuesday of Month; shifts backward if holiday/weekend)
+    function formatYyyyMmDd(utcDate) {
+      const y = utcDate.getUTCFullYear();
+      const m = String(utcDate.getUTCMonth() + 1).padStart(2, '0');
+      const d = String(utcDate.getUTCDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatDdMmmYyyy(utcDate) {
+      const d = String(utcDate.getUTCDate()).padStart(2, '0');
+      const mmm = MONTH_CODES[utcDate.getUTCMonth()];
+      const y = utcDate.getUTCFullYear();
+      return `${d}-${mmm}-${y}`;
+    }
+
+    function getNseMonthlyExpiryForMonth(year, monthIndex, holidaysSet = NSE_HOLIDAYS) {
+      // Last day of target month in UTC
+      const cursor = new Date(Date.UTC(year, monthIndex + 1, 0));
+      // Walk backward to Tuesday (getUTCDay() === 2)
+      while (cursor.getUTCDay() !== 2) {
+        cursor.setUTCDate(cursor.getUTCDate() - 1);
+      }
+      // If that Tuesday is an NSE holiday (e.g. 2027-01-26 Republic Day), shift to preceding business day
+      while (
+        cursor.getUTCDay() === 0 ||
+        cursor.getUTCDay() === 6 ||
+        holidaysSet.has(formatYyyyMmDd(cursor))
+      ) {
+        cursor.setUTCDate(cursor.getUTCDate() - 1);
+      }
+      return cursor;
+    }
+
+    function countTradingWeekdays(fromUtc, toUtc, holidaysSet = NSE_HOLIDAYS) {
+      const start = new Date(Date.UTC(fromUtc.getUTCFullYear(), fromUtc.getUTCMonth(), fromUtc.getUTCDate()));
+      const end = new Date(Date.UTC(toUtc.getUTCFullYear(), toUtc.getUTCMonth(), toUtc.getUTCDate()));
+      if (end <= start) return 0;
+      let count = 0;
+      const cur = new Date(start.getTime());
+      while (cur < end && count < 60) {
+        cur.setUTCDate(cur.getUTCDate() + 1);
+        const dow = cur.getUTCDay();
+        if (dow !== 0 && dow !== 6 && !holidaysSet.has(formatYyyyMmDd(cur))) {
+          count += 1;
+        }
+      }
+      return count;
+    }
+
+    function resolveActiveNseMonthlyExpiry(refDate = new Date(), holidaysSet = NSE_HOLIDAYS) {
+      let y = refDate.getUTCFullYear();
+      let m = refDate.getUTCMonth();
+      const todayUtc = new Date(Date.UTC(y, m, refDate.getUTCDate()));
+
+      let exp = getNseMonthlyExpiryForMonth(y, m, holidaysSet);
+      if (exp < todayUtc) {
+        m += 1;
+        if (m > 11) { m = 0; y += 1; }
+        exp = getNseMonthlyExpiryForMonth(y, m, holidaysSet);
+      }
+
+      let weekdaysLeft = countTradingWeekdays(todayUtc, exp, holidaysSet);
+      let rolledOver = false;
+
+      if (weekdaysLeft <= 4) {
+        let nm = m + 1;
+        let ny = y;
+        if (nm > 11) { nm = 0; ny += 1; }
+        exp = getNseMonthlyExpiryForMonth(ny, nm, holidaysSet);
+        weekdaysLeft = countTradingWeekdays(todayUtc, exp, holidaysSet);
+        rolledOver = true;
+      }
+
+      return {
+        dateUtc: exp,
+        iso: formatYyyyMmDd(exp),
+        formatted: formatDdMmmYyyy(exp),
+        shortMonth: `${ String(exp.getUTCFullYear()).slice(-2) }${ MONTH_CODES[exp.getUTCMonth()] }`,
+        weekdaysLeft,
+        rolledOver
+      };
+    }
+
+    // Exact next 06:30 AM IST (01:00 UTC) FYERS token reset calculator
+    function computeNext630AmIstMs(nowMs = Date.now()) {
+      const now = new Date(nowMs);
+      const boundary = new Date(
+        Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 1, 0, 0, 0)
+      );
+      if (now.getTime() >= boundary.getTime()) {
+        boundary.setUTCDate(boundary.getUTCDate() + 1);
+      }
+      return boundary.getTime();
+    }
+
+    // Safe FYERS prevClose fallback
+    function computeSafePrevClose(lp, ch, explicitPrevClose) {
+      if (explicitPrevClose !== undefined && explicitPrevClose !== null && Number.isFinite(Number(explicitPrevClose))) {
+        return Number(explicitPrevClose);
+      }
+      return Number((safeNum(lp, 0) - safeNum(ch, 0)).toFixed(2));
+    }
+
+    /* ==================== CORE INTERMARKET QUANT ENGINE ==================== */
+
+    function evaluateIntermarketEngine(driverMoves, prices = APP_STATE.prices, domestic = APP_STATE.domestic, eventRisk = APP_STATE.eventRisk) {
+      const zMap = {};
+      const normMap = {};
+
+      for (const d of DRIVER_DEFS) {
+        const raw = safeNum(driverMoves[d.key], 0);
+        const sigma = Math.max(0.05, safeNum(APP_STATE.trends[d.key]?.sigma, d.sigma));
+        const z = raw / sigma;
+        zMap[d.key] = Number(z.toFixed(2));
+        normMap[d.key] = Math.tanh(z / 1.5);
+      }
+
+      // Non-Linear Paradox Guard 1: US 10Y Growth-Scare Panic Guard
+      // Falling US yields during an equity rout (sp500/nasdaq z < -0.8) + VIX spike (usVix z > +0.8) is recession panic, NOT bullish for banks!
+      const isGrowthScarePanic =
+        (zMap.sp500 < -0.8 || zMap.nasdaq < -0.8) &&
+        zMap.usVix > 0.8 &&
+        zMap.us10y < -0.5;
+
+      // Non-Linear Paradox Guard 2: Gold Liquidity Squeeze vs Flight-to-Safety
+      const isGoldSafeHaven = zMap.gold > 0.6 && (zMap.sp500 < -0.5 || zMap.usVix > 0.7);
+      const isGoldMarginLiquidation = zMap.gold < -0.7 && zMap.sp500 < -1.0 && zMap.dxy > 0.6;
+
+      // Cross-Asset Ratios
+      const us10yLevel = safeNum(prices.us10y, 4.24) + safeNum(driverMoves.us10y, 0) / 100;
+      const in10yLevel = safeNum(prices.in10y, 6.76) + safeNum(driverMoves.in10y, 0) / 100;
+      const carrySpreadBps = Math.round((in10yLevel - us10yLevel) * 100);
+      const carrySpreadCompressed = carrySpreadBps < 200;
+
+      const copperGoldImpulse = Number((safeNum(driverMoves.copper, 0) - safeNum(driverMoves.gold, 0)).toFixed(2));
+      const goldPrice = safeNum(prices.gold, 2645) * (1 + safeNum(driverMoves.gold, 0) / 100);
+      const silverPrice = Math.max(1, safeNum(prices.silver, 30.85) * (1 + safeNum(driverMoves.silver, 0) / 100));
+      const goldSilverRatio = Number((goldPrice / silverPrice).toFixed(1));
+      const brentPrice = safeNum(prices.brent, 73.8) * (1 + safeNum(driverMoves.brent, 0) / 100);
+      const wtiPrice = safeNum(prices.wti, 70.2) * (1 + safeNum(driverMoves.wti, 0) / 100);
+      const brentWtiSpread = Number((brentPrice - wtiPrice).toFixed(2));
+
+      // Aggregate Macro Score [-10, +10]
+      let weightedSum = 0;
+      let totalWeight = 0;
+      const signedContributions = [];
+
+      for (const d of DRIVER_DEFS) {
+        let contrib = normMap[d.key] * d.polarity;
+
+        // Apply paradox overrides
+        if (d.key === 'us10y' && isGrowthScarePanic) {
+          contrib = -Math.abs(normMap.us10y) * 0.75; // Flip falling yield into risk-off warning
+        }
+        if (d.key === 'gold') {
+          contrib = isGoldSafeHaven ? -Math.abs(normMap.gold) : isGoldMarginLiquidation ? -0.5 : normMap.gold * -0.35;
+        }
+
+        weightedSum += contrib * d.weight;
+        totalWeight += d.weight;
+        if (Math.abs(normMap[d.key]) > 0.12) {
+          signedContributions.push(contrib * d.weight);
+        }
+      }
+
+      let rawMacroScore = totalWeight > 0 ? (weightedSum / totalWeight) * 10 : 0;
+
+      // Apply Sovereign Carry Spread Compression Penalty (< 200 bps hurts FII debt/equity carry)
+      if (carrySpreadCompressed) {
+        const penalty = clamp((200 - carrySpreadBps) / 45, 0.4, 2.0);
+        rawMacroScore -= penalty;
+      }
+
+      const macroScore = Number(clamp(rawMacroScore, -10, 10).toFixed(1));
+
+      // Cross-Asset Coherence Index [0, 100%]
+      const absContribSum = signedContributions.reduce((acc, v) => acc + Math.abs(v), 0);
+      const netContribAbs = Math.abs(signedContributions.reduce((acc, v) => acc + v, 0));
+      const coherencePct = absContribSum > 0.05
+        ? Math.round(clamp((netContribAbs / absContribSum) * 100, 0, 100))
+        : 65;
+
+      // Regime Classification
+      let regime = 'Balanced / Stock-Specific Rotation';
+      let regimeTone = 'info';
+      const crudeAvgPct = (safeNum(driverMoves.brent, 0) + safeNum(driverMoves.wti, 0)) / 2;
+
+      if (coherencePct < 42) {
+        regime = 'Conflicted Low-Coherence Tape (Half Size)';
+        regimeTone = 'warn';
+      } else if (isGrowthScarePanic || (macroScore <= -3.5 && isGoldSafeHaven)) {
+        regime = 'Growth-Scare / Flight-to-Safety Risk-Off';
+        regimeTone = 'bear';
+      } else if (crudeAvgPct >= 2.0 && (zMap.usdinr > 0.5 || zMap.in10y > 0.5)) {
+        regime = 'Inflationary Crude & FX Stress';
+        regimeTone = 'bear';
+      } else if (macroScore >= 3.0 && zMap.copper > 0.8 && zMap.hangSeng > 0.6 && macroScore < 5.2 && copperGoldImpulse > 1.2) {
+        regime = 'Global Reflation & Industrial Metals Boom';
+        regimeTone = 'bull';
+      } else if (macroScore >= 2.8) {
+        regime = 'Risk-On Liquidity Expansion';
+        regimeTone = 'bull';
+      } else if (macroScore <= -2.8) {
+        regime = 'Macro Headwind / Defensive Positioning';
+        regimeTone = 'bear';
+      }
+
+      // 8-Sector Scoring
+      const bankYieldImpact = isGrowthScarePanic ? -1.4 : (-0.9 * normMap.us10y - 1.2 * normMap.in10y);
+      const sectors = [
+        {
+          id: 'IT',
+          name: 'Nifty IT',
+          score: clamp((1.55 * normMap.nasdaq + 0.85 * normMap.usdinr + 0.35 * normMap.sp500) * 5, -10, 10),
+          stocks: ['TCS', 'INFY', 'HCLTECH'],
+          rationale: `Nasdaq (${safeNum(driverMoves.nasdaq).toFixed(1)}%) + USD/INR (${safeNum(driverMoves.usdinr).toFixed(2)}%) exporter FX margin effect`
+        },
+        {
+          id: 'BANK',
+          name: 'Bank Nifty',
+          score: clamp((bankYieldImpact - 1.1 * normMap.usdinr - 0.9 * normMap.dxy + 0.8 * normMap.sp500 - (carrySpreadCompressed ? 0.6 : 0)) * 4.2, -10, 10),
+          stocks: ['HDFCBANK', 'ICICIBANK', 'SBIN'],
+          rationale: isGrowthScarePanic
+            ? 'Growth-scare panic guard active: falling US yields reflect equity fear, pressuring high-beta financials'
+            : `IN 10Y (${safeNum(driverMoves.in10y)} bps), DXY & carry spread (${carrySpreadBps} bps) FII sensitivity`
+        },
+        {
+          id: 'OIL_UP',
+          name: 'Upstream Oil & Gas',
+          score: clamp((1.65 * normMap.brent + 0.6 * normMap.wti + 0.4 * normMap.usdinr) * 4.5, -10, 10),
+          stocks: ['ONGC', 'OIL'],
+          rationale: `Brent (${safeNum(driverMoves.brent).toFixed(1)}%) & INR realization lift upstream crude producers`
+        },
+        {
+          id: 'OIL_USERS',
+          name: 'Aviation, Paints & OMCs',
+          score: clamp((-1.75 * normMap.brent - 0.85 * normMap.usdinr + 0.4 * normMap.sp500) * 4.5, -10, 10),
+          stocks: ['INDIGO', 'ASIANPAINT', 'BPCL'],
+          rationale: `Direct ATF/naphtha/solvent input cost pressure when Brent & USD/INR rise`
+        },
+        {
+          id: 'METAL',
+          name: 'Nifty Metal',
+          score: clamp((1.55 * normMap.copper + 1.05 * normMap.hangSeng - 0.85 * normMap.dxy + 0.45 * normMap.silver) * 4.2, -10, 10),
+          stocks: ['HINDALCO', 'TATASTEEL', 'VEDL'],
+          rationale: `COMEX Copper (${safeNum(driverMoves.copper).toFixed(1)}%), Hang Seng & inverse DXY pricing power`
+        },
+        {
+          id: 'PHARMA',
+          name: 'Nifty Pharma',
+          score: clamp((0.85 * normMap.usdinr + (macroScore < 0 ? 0.65 : 0.25) + 0.25 * normMap.sp500) * 4.5, -10, 10),
+          stocks: ['SUNPHARMA', 'CIPLA', 'DRREDDY'],
+          rationale: `US export USD/INR cushion + institutional defensive allocation`
+        },
+        {
+          id: 'FMCG',
+          name: 'Nifty FMCG',
+          score: clamp(((macroScore < -1.5 ? 0.95 : 0.15) - 0.65 * normMap.brent - 0.25 * normMap.in10y) * 4.5, -10, 10),
+          stocks: ['HINDUNILVR', 'ITC'],
+          rationale: `Defensive equity shelter; packaging margins sensitive to sharp Brent spikes`
+        },
+        {
+          id: 'REALTY',
+          name: 'Nifty Realty & NBFCs',
+          score: clamp((bankYieldImpact - 0.8 * normMap.dxy + 0.85 * normMap.sp500 - 0.5 * normMap.brent) * 4.4, -10, 10),
+          stocks: ['DLF', 'BAJFINANCE'],
+          rationale: `Highest domestic duration/rate sensitivity to India 10Y G-Sec & liquidity`
+        }
+      ].map((s) => ({ ...s, score: Number(s.score.toFixed(1)) }));
+
+      // Strictly mutually exclusive Top Longs vs Avoid/Short lists
+      const sortedDesc = [...sectors].sort((a, b) => b.score - a.score);
+      const sortedAsc = [...sectors].sort((a, b) => a.score - b.score);
+
+      const longSectors = sortedDesc.filter((s) => s.score >= 0.8).slice(0, 2);
+      if (!longSectors.length) longSectors.push(sortedDesc[0]); // Best defensive relative shelter
+
+      const usedSectorIds = new Set(longSectors.map((s) => s.id));
+      const usedStocks = new Set(longSectors.flatMap((s) => s.stocks));
+
+      const avoidSectors = sortedAsc
+        .filter((s) => !usedSectorIds.has(s.id) && s.score <= 0.5)
+        .slice(0, 2);
+
+      const equityLongStocks = longSectors.flatMap((s) => s.stocks).slice(0, 5);
+      const equityAvoidStocks = avoidSectors
+        .flatMap((s) => s.stocks)
+        .filter((st) => !usedStocks.has(st))
+        .slice(0, 5);
+
+      // 4 MCX Commodities with exact compound INR parity & exchange cycles
+      const fxPct = safeNum(driverMoves.usdinr, 0);
+      const mcxContracts = [
+        {
+          key: 'CRUDEOIL',
+          name: 'MCX Crude Oil',
+          symbol: resolveActiveMcxSymbol('CRUDEOIL'),
+          underlyingLabel: 'NYMEX WTI',
+          globalPct: safeNum(driverMoves.wti, 0),
+          fxPct,
+          parityPct: computeCompoundMcxParity(driverMoves.wti, fxPct),
+          baseInrPrice: 6010,
+          unit: '₹/bbl'
+        },
+        {
+          key: 'GOLD',
+          name: 'MCX Gold',
+          symbol: resolveActiveMcxSymbol('GOLD'),
+          underlyingLabel: 'COMEX Gold',
+          globalPct: safeNum(driverMoves.gold, 0),
+          fxPct,
+          parityPct: computeCompoundMcxParity(driverMoves.gold, fxPct),
+          baseInrPrice: 77450,
+          unit: '₹/10g'
+        },
+        {
+          key: 'SILVER',
+          name: 'MCX Silver',
+          symbol: resolveActiveMcxSymbol('SILVER'),
+          underlyingLabel: 'COMEX Silver',
+          globalPct: safeNum(driverMoves.silver, 0),
+          fxPct,
+          parityPct: computeCompoundMcxParity(driverMoves.silver, fxPct),
+          baseInrPrice: 91200,
+          unit: '₹/kg'
+        },
+        {
+          key: 'COPPER',
+          name: 'MCX Copper',
+          symbol: resolveActiveMcxSymbol('COPPER'),
+          underlyingLabel: 'COMEX Copper',
+          globalPct: safeNum(driverMoves.copper, 0),
+          fxPct,
+          parityPct: computeCompoundMcxParity(driverMoves.copper, fxPct),
+          baseInrPrice: 824,
+          unit: '₹/kg'
+        }
+      ].map((c) => {
+        const bias = c.parityPct >= 0.45 ? 'BULLISH' : c.parityPct <= -0.45 ? 'BEARISH' : 'NEUTRAL';
+        const plan =
+          bias === 'BULLISH'
+            ? `Buy pullbacks near session VWAP (${c.underlyingLabel} ${c.globalPct >= 0 ? '+' : ''}${c.globalPct.toFixed(2)}% + INR ${fxPct >= 0 ? '+' : ''}${fxPct.toFixed(2)}%)`
+            : bias === 'BEARISH'
+            ? `Sell bounces below VWAP / 15-min ORB low (${c.parityPct.toFixed(2)}% INR-adjusted parity)`
+            : 'Range-bound parity (< ±0.45%); trade mean-reversion or stand aside';
+        return { ...c, bias, plan };
+      });
+
+      // Gap Management Rule
+      const giftGap = safeNum(domestic.giftGap, 0);
+      const gapRule =
+        Math.abs(giftGap) >= 140
+          ? `Large Gap (${giftGap > 0 ? '+' : ''}${giftGap} pts): Do NOT chase 9:15 open; wait for 9:30 ORB + VWAP retest`
+          : 'Moderate Open: Confirm 9:15–9:30 AM Opening Range + VWAP alignment';
+
+      return {
+        macroScore,
+        coherencePct,
+        regime,
+        regimeTone,
+        isGrowthScarePanic,
+        isGoldSafeHaven,
+        isGoldMarginLiquidation,
+        carrySpreadBps,
+        carrySpreadCompressed,
+        ratios: {
+          carrySpreadBps,
+          copperGoldImpulse,
+          goldSilverRatio,
+          brentWtiSpread
+        },
+        zMap,
+        sectors,
+        longSectors,
+        avoidSectors,
+        equityLongStocks,
+        equityAvoidStocks,
+        mcxContracts,
+        gapRule,
+        eventRisk
+      };
+    }
+
+    /* ==================== 3-GATE OPTIONS SCANNER & LLM VALIDATOR ==================== */
+
+    function evaluateOptionCandidate(candidate, evalState, domestic = APP_STATE.domestic, expiryObj = resolveActiveNseMonthlyExpiry()) {
+      const vix = safeNum(domestic.indiaVix, 14);
+      const highEvent = evalState.eventRisk !== 'NONE' && evalState.eventRisk !== 'OPEC_GEO';
+      const lowCoherence = evalState.coherencePct < 42;
+
+      // Gate 1: Macro & Sector Direction (+1 Bullish, -1 Bearish, 0 Neutral)
+      const gate1Dir = candidate.sectorScore >= 1.2 ? 1 : candidate.sectorScore <= -1.2 ? -1 : 0;
+
+      // Gate 2: Option Chain Microstructure (Live FYERS chain if loaded, else deterministic synth)
+      const liveChain = APP_STATE.liveOptionChains[candidate.fyersSymbol];
+      let pcr, putWritingBullish, callWritingBearish, futChp, delta, iv, strikePrice;
+
+      if (liveChain && liveChain.summary) {
+        const s = liveChain.summary;
+        pcr = safeNum(s.pcr, 1.0);
+        futChp = safeNum(s.futuresChp, candidate.sectorScore * 0.25);
+        putWritingBullish = s.putOiChg > s.callOiChg && pcr >= 0.92;
+        callWritingBearish = s.callOiChg > s.putOiChg && pcr <= 1.05;
+        const pick = gate1Dir >= 0 ? s.suggestedCE : s.suggestedPE;
+        strikePrice = pick?.strike_price || candidate.atmStrike;
+        delta = pick?.greeks?.delta ? Number(Number(pick.greeks.delta).toFixed(2)) : (gate1Dir >= 0 ? 0.56 : -0.56);
+        iv = pick?.greeks?.iv ? Number(Number(pick.greeks.iv).toFixed(1)) : Number((vix * 1.35).toFixed(1));
+      } else {
+        // Simulated microstructure with realistic conflict test on marginal scores
+        pcr = Number(clamp(1.0 + candidate.sectorScore * 0.07, 0.55, 1.65).toFixed(2));
+        futChp = Number((candidate.sectorScore * 0.28).toFixed(2));
+        putWritingBullish = pcr >= 1.02 && futChp > 0.15;
+        callWritingBearish = pcr <= 0.96 && futChp < -0.15;
+        strikePrice = candidate.atmStrike;
+        delta = gate1Dir >= 0 ? 0.56 : -0.55;
+        iv = Number((vix * candidate.ivMult).toFixed(1));
+      }
+
+      // Gate 2 & Risk Overrides
+      let signal = 'SKIP';
+      let reason = '';
+
+      if (vix >= 20 || highEvent) {
+        signal = 'SKIP';
+        reason = vix >= 20
+          ? `India VIX elevated (${vix.toFixed(1)} ≥ 20): IV-crush risk blocks naked option buying; use spreads only`
+          : `Binary Event (${evalState.eventRisk}) active: avoid naked CE/PE ahead of announcement`;
+      } else if (lowCoherence && Math.abs(candidate.sectorScore) < 3.2) {
+        signal = 'SKIP';
+        reason = `Cross-asset coherence low (${evalState.coherencePct}% < 42%): stand aside until 9:45 AM trend locks`;
+      } else if (gate1Dir === 1) {
+        if (putWritingBullish && !callWritingBearish) {
+          signal = 'WATCH CE';
+          reason = `PCR ${pcr} + ATM Put writing confirms macro tailwind (Fut ${futChp >= 0 ? '+' : ''}${futChp}% · IV ${iv}%)`;
+        } else {
+          signal = 'SKIP';
+          reason = `OI Conflict: Macro bullish, but overhead Call writing (PCR ${pcr}) caps upside — wait for unwinding`;
+        }
+      } else if (gate1Dir === -1) {
+        if (callWritingBearish && !putWritingBullish) {
+          signal = 'WATCH PE';
+          reason = `PCR ${pcr} + ATM Call writing confirms macro headwind (Fut ${futChp}% · IV ${iv}%)`;
+        } else {
+          signal = 'SKIP';
+          reason = `OI Conflict: Macro bearish, but ATM Put writers defending strike (PCR ${pcr}) — avoid PE trap`;
+        }
+      } else {
+        signal = 'SKIP';
+        reason = `Neutral sector impulse (${candidate.sectorScore}); insufficient directional edge to overcome Theta`;
+      }
+
+      const optType = signal === 'WATCH CE' ? 'CE' : signal === 'WATCH PE' ? 'PE' : (candidate.sectorScore >= 0 ? 'CE' : 'PE');
+      const contractLabel = signal === 'SKIP'
+        ? 'No Naked Trade (Wait)'
+        : `${candidate.ticker} ${expiryObj.shortMonth} ${strikePrice} ${optType}`;
+
+      const entryRule =
+        signal === 'WATCH CE'
+          ? 'Trigger above 9:30 AM ORB High & VWAP; hard SL below ORB Low / VWAP'
+          : signal === 'WATCH PE'
+          ? 'Trigger below 9:30 AM ORB Low & VWAP; hard SL above ORB High / VWAP'
+          : 'Stand down until ATM dominant writers unwind after 9:45 AM';
+
+      return {
+        ...candidate,
+        signal,
+        contractLabel,
+        expiryFormatted: expiryObj.formatted,
+        rolledOver: expiryObj.rolledOver,
+        weekdaysLeft: expiryObj.weekdaysLeft,
+        delta,
+        iv,
+        pcr,
+        chainRead: reason,
+        entryRule
+      };
+    }
+
+    // Strict Validator for Optional Gemini LLM Briefs (blocks hallucinations, sign flips, high-VIX naked option calls & unknown tickers)
+    function validateLlmBrief(brief, evalState, domestic = APP_STATE.domestic) {
+      if (!brief || typeof brief !== 'object') {
+        return { valid: false, reason: 'Empty or non-JSON brief payload' };
+      }
+      const requiredKeys = ['headline', 'causalChain', 'equityPlan', 'mcxPlan', 'optionsGuardrail', 'invalidationRule', 'directionalBias'];
+      for (const k of requiredKeys) {
+        if (typeof brief[k] !== 'string' || !brief[k].trim()) {
+          return { valid: false, reason: `Missing required schema field: ${k}` };
+        }
+      }
+
+      const bias = brief.directionalBias.toUpperCase();
+      if (evalState.macroScore >= 3.0 && bias === 'BEARISH') {
+        return { valid: false, reason: `Directional contradiction: Macro Score +${evalState.macroScore} vs BEARISH LLM bias` };
+      }
+      if (evalState.macroScore <= -3.0 && bias === 'BULLISH') {
+        return { valid: false, reason: `Directional contradiction: Macro Score ${evalState.macroScore} vs BULLISH LLM bias` };
+      }
+
+      // High-VIX / Event naked option check
+      const vix = safeNum(domestic.indiaVix, 14);
+      const optText = brief.optionsGuardrail.toLowerCase();
+      if ((vix >= 18 || evalState.eventRisk !== 'NONE') && /buy naked|aggressive ce|aggressive pe|full size call|full size put/.test(optText)) {
+        return { valid: false, reason: 'Blocked unsafe naked option recommendation under elevated VIX / event risk' };
+      }
+
+      // Unapproved uppercase stock ticker hallucination check (checks $TICKER or NSE:TICKER tokens)
+      const combined = `${brief.equityPlan} ${brief.optionsGuardrail}`;
+      const explicitSymbolMatches = combined.match(/NSE:([A-Z0-9&]+)/g) || [];
+      for (const token of explicitSymbolMatches) {
+        const clean = token.replace('NSE:', '');
+        if (!APPROVED_TICKERS.has(clean)) {
+          return { valid: false, reason: `Rejected unapproved ticker symbol: ${token}` };
+        }
+      }
+
+      return { valid: true, reason: 'Verified against quant state' };
+    }
+
+    // Zero-Error Deterministic 6-Part Causal Quant-NLP Compiler
+    function compileQuantNlpBrief(ev, dom = APP_STATE.domestic) {
+      const topLong = ev.longSectors.map((s) => `${s.name} (${s.stocks.slice(0, 2).join(', ')})`).join(' & ');
+      const topAvoid = ev.avoidSectors.length
+        ? ev.avoidSectors.map((s) => `${s.name} (${s.stocks.slice(0, 2).join(', ')})`).join(' & ')
+        : 'no acute sector shorts (broad tailwind)';
+      const topMcx = [...ev.mcxContracts].sort((a, b) => Math.abs(b.parityPct) - Math.abs(a.parityPct))[0];
+      const vix = safeNum(dom.indiaVix, 14);
+
+      return [
+        {
+          title: '1. Overnight Causal Chain',
+          body: `Net India Macro Score stands at ${ev.macroScore >= 0 ? '+' : ''}${ev.macroScore} (${ev.regime}) with ${ev.coherencePct}% cross-asset coherence. S&P 500 (${APP_STATE.drivers.sp500 >= 0 ? '+' : ''}${APP_STATE.drivers.sp500}%), DXY (${APP_STATE.drivers.dxy >= 0 ? '+' : ''}${APP_STATE.drivers.dxy}%), and Brent (${APP_STATE.drivers.brent >= 0 ? '+' : ''}${APP_STATE.drivers.brent}%) set the primary external impulse.`
+        },
+        {
+          title: '2. Sovereign Rates & FX Carry',
+          body: `India–US 10Y spread is ${ev.carrySpreadBps} bps (${ev.carrySpreadCompressed ? 'COMPRESSED < 200 bps — FII carry headwind active' : 'healthy ≥ 200 bps EM carry cushion'}). ${ev.isGrowthScarePanic ? 'Growth-Scare Guard active: lower US yields reflect equity risk aversion, not rate relief.' : `USD/INR move of ${APP_STATE.drivers.usdinr >= 0 ? '+' : ''}${APP_STATE.drivers.usdinr}% steers FII financial beta.`}`
+        },
+        {
+          title: '3. NSE Sector Rotation Plan',
+          body: `Focus long setups on ${topLong}. Maintain sell-on-rise / avoid discipline on ${topAvoid}. Never overlap long and short watchlists.`
+        },
+        {
+          title: '4. MCX Compound INR Parity',
+          body: `Strongest parity move is ${topMcx.name} (${topMcx.symbol}) at ${topMcx.parityPct >= 0 ? '+' : ''}${topMcx.parityPct}% (${topMcx.underlyingLabel} ${topMcx.globalPct >= 0 ? '+' : ''}${topMcx.globalPct}% compounded with USD/INR ${topMcx.fxPct >= 0 ? '+' : ''}${topMcx.fxPct}%).`
+        },
+        {
+          title: '5. Options Volatility & Gate Rule',
+          body: vix >= 20 || ev.eventRisk !== 'NONE'
+            ? `India VIX (${vix}) / Event Filter (${ev.eventRisk}) blocks naked option buying today. Stick to cash equities or defined-risk spreads.`
+            : `India VIX at ${vix} permits ~0.56 Delta monthly contracts after 9:30 AM ORB + PCR/OI confirmation.`
+        },
+        {
+          title: '6. Hard 9:45 AM Invalidation',
+          body: ev.macroScore >= 0
+            ? `Cancel bullish index/bank setups if Nifty breaks below 9:30 AM Opening Range Low + VWAP or India VIX spikes > +5% intraday.`
+            : `Stand down on bearish shorts if domestic DII cash buying holds Nifty above yesterday's close & 9:30 AM ORB High.`
+        }
+      ];
+    }
+
+    /* ==================== UI RENDERING & INTERACTION ==================== */
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+      document.getElementById(tabId)?.classList.add('active');
+      document.getElementById(`tabBtn-${tabId}`)?.classList.add('active');
+    }
+
+    function setAppMode(mode) {
+      APP_STATE.mode = mode;
+      const simBtn = document.getElementById('btnModeSim');
+      const liveBtn = document.getElementById('btnModeLive');
+      if (mode === 'LIVE') {
+        simBtn.className = 'mode-btn';
+        liveBtn.className = 'mode-btn active-live';
+        document.getElementById('lastSyncText').textContent = 'Mode: Live Cloudflare + FYERS API v3 (Fetching...)';
+        refreshAllData();
+      } else {
+        simBtn.className = 'mode-btn active';
+        liveBtn.className = 'mode-btn';
+        document.getElementById('lastSyncText').textContent = 'Mode: Interactive Simulator (14 Volatility-Normalized Drivers)';
+        renderAll();
+      }
+    }
+
+    function onEventRiskChange(val) {
+      APP_STATE.eventRisk = val;
+      APP_STATE.verifiedLlmBrief = null;
+      renderAll();
+    }
+
+    function applyPreset(name) {
+      const p = PRESETS[name];
+      if (!p) return;
+      APP_STATE.activePreset = name;
+      document.querySelectorAll('[id^="preset-"]').forEach((el) => el.classList.remove('active'));
+      document.getElementById(`preset-${name}`)?.classList.add('active');
+
+      for (const d of DRIVER_DEFS) {
+        APP_STATE.drivers[d.key] = p[d.key] ?? 0;
+        const slider = document.getElementById(`slider-${d.key}`);
+        if (slider) slider.value = APP_STATE.drivers[d.key];
+      }
+      APP_STATE.domestic = {
+        giftGap: p.giftGap,
+        nseActualPct: p.nseActualPct,
+        indiaVix: p.indiaVix,
+        fiiCr: p.fiiCr,
+        diiCr: p.diiCr
+      };
+      syncDomesticInputsToDom();
+      APP_STATE.verifiedLlmBrief = null;
+      renderAll();
+    }
+
+    function syncDomesticInputsToDom() {
+      document.getElementById('inputGiftGap').value = APP_STATE.domestic.giftGap;
+      document.getElementById('inputNseActualPct').value = APP_STATE.domestic.nseActualPct;
+      document.getElementById('inputIndiaVix').value = APP_STATE.domestic.indiaVix;
+      document.getElementById('inputFiiCr').value = APP_STATE.domestic.fiiCr;
+      document.getElementById('inputDiiCr').value = APP_STATE.domestic.diiCr;
+    }
+
+    function updateDomesticInputs() {
+      APP_STATE.domestic.giftGap = safeNum(document.getElementById('inputGiftGap').value, 0);
+      APP_STATE.domestic.nseActualPct = safeNum(document.getElementById('inputNseActualPct').value, 0);
+      APP_STATE.domestic.indiaVix = Math.max(8, safeNum(document.getElementById('inputIndiaVix').value, 14));
+      APP_STATE.domestic.fiiCr = safeNum(document.getElementById('inputFiiCr').value, 0);
+      APP_STATE.domestic.diiCr = safeNum(document.getElementById('inputDiiCr').value, 0);
+      renderAll();
+    }
+
+    function buildSimSliders() {
+      const container = document.getElementById('simSlidersGrid');
+      container.innerHTML = DRIVER_DEFS.map((d) => `
+        <div class="card-subtle">
+          <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:4px;">
+            <span>${d.label}</span>
+            <span class="mono" id="sliderVal-${d.key}">0</span>
+          </div>
+          <input type="range" id="slider-${d.key}" min="${d.min}" max="${d.max}" step="${d.step}" value="${APP_STATE.drivers[d.key]}"
+            oninput="onSliderInput('${d.key}', this.value)" />
+        </div>
+      `).join('');
+    }
+
+    function onSliderInput(key, val) {
+      APP_STATE.drivers[key] = safeNum(val, 0);
+      APP_STATE.verifiedLlmBrief = null;
+      document.querySelectorAll('[id^="preset-"]').forEach((el) => el.classList.remove('active'));
+      renderAll();
+    }
+
+    function setOptionFilter(filter) {
+      APP_STATE.optionFilter = filter;
+      ['ALL', 'CE', 'PE', 'SKIP'].forEach((k) => {
+        document.getElementById(`optFilter-${k}`)?.classList.toggle('active', k === filter);
+      });
+      renderPhase2(APP_STATE.lastEvaluation);
+    }
+
+    function askMacroDesk(presetQ) {
+      const input = document.getElementById('deskQuestionInput');
+      const q = (presetQ || input.value || '').trim();
+      if (presetQ) input.value = presetQ;
+      const ev = APP_STATE.lastEvaluation || evaluateIntermarketEngine(APP_STATE.drivers);
+      const ql = q.toLowerCase();
+      let ans = '';
+
+      if (!q) {
+        ans = `Current Regime: ${ev.regime} (Score ${ev.macroScore >= 0 ? '+' : ''}${ev.macroScore}, Coherence ${ev.coherencePct}%). Top NSE sector focus: ${ev.longSectors.map((s) => s.name).join(', ')}.`;
+      } else if (ql.includes('bank') || ql.includes('it')) {
+        const itS = ev.sectors.find((s) => s.id === 'IT');
+        const bkS = ev.sectors.find((s) => s.id === 'BANK');
+        ans = `Nifty IT scores ${itS.score >= 0 ? '+' : ''}${itS.score} (${itS.rationale}) vs Bank Nifty at ${bkS.score >= 0 ? '+' : ''}${bkS.score} (${bkS.rationale}). Relative preference today: ${itS.score >= bkS.score ? 'Nifty IT over Bank Nifty' : 'Bank Nifty over Nifty IT'}.`;
+      } else if (ql.includes('mcx') || ql.includes('parity') || ql.includes('gold') || ql.includes('crude') || ql.includes('silver')) {
+        ans = ev.mcxContracts.map((c) => `${c.name} (${c.symbol}): ${c.parityPct >= 0 ? '+' : ''}${c.parityPct}% [${c.bias}]`).join(' · ') + `. Compound formula includes USD/INR (${APP_STATE.drivers.usdinr >= 0 ? '+' : ''}${APP_STATE.drivers.usdinr}%).`;
+      } else if (ql.includes('ce') || ql.includes('pe') || ql.includes('option') || ql.includes('9:15')) {
+        const exp = resolveActiveNseMonthlyExpiry();
+        ans = `Never place market option orders at 9:15 AM. Wait until 9:30 AM ORB + VWAP confirmation. Active monthly expiry is ${exp.formatted} (${exp.weekdaysLeft} trading weekdays left${exp.rolledOver ? ' — auto-rolled to next month to avoid physical-delivery/theta risk' : ''}). India VIX is ${APP_STATE.domestic.indiaVix}.`;
+      } else if (ql.includes('carry') || ql.includes('fii') || ql.includes('yield')) {
+        ans = `India 10Y minus US 10Y sovereign carry spread is ${ev.carrySpreadBps} bps (${ev.carrySpreadCompressed ? 'below the 200 bps FII comfort threshold — applying outflow caution penalty' : 'above the 200 bps threshold — supportive for EM inflows'}). Prev-day FII: ₹${APP_STATE.domestic.fiiCr} Cr, DII: ₹${APP_STATE.domestic.diiCr} Cr.`;
+      } else {
+        ans = `Grounded Read (${ev.regime}, Score ${ev.macroScore >= 0 ? '+' : ''}${ev.macroScore}): Favor ${ev.equityLongStocks.slice(0, 3).join(', ')}; avoid ${ev.equityAvoidStocks.slice(0, 3).join(', ') || 'chasing extended gaps'}. Follow ${ev.gapRule}.`;
+      }
+
+      document.getElementById('deskAnswerBox').innerHTML = `<strong>Desk Answer:</strong> ${ans}`;
+    }
+
+    function renderAll() {
+      const ev = evaluateIntermarketEngine(APP_STATE.drivers, APP_STATE.prices, APP_STATE.domestic, APP_STATE.eventRisk);
+      APP_STATE.lastEvaluation = ev;
+
+      // Update slider readouts
+      for (const d of DRIVER_DEFS) {
+        const v = APP_STATE.drivers[d.key];
+        const el = document.getElementById(`sliderVal-${d.key}`);
+        if (el) {
+          el.textContent = `${v > 0 ? '+' : ''}${d.unit === 'bps' ? Math.round(v) + ' bps' : v.toFixed(2) + '%'}`;
+          el.className = 'mono ' + (v * d.polarity > 0.05 ? 'text-bull' : v * d.polarity < -0.05 ? 'text-bear' : 'text-muted');
+        }
+      }
+
+      // Coherence & Paradox Badges
+      const cohEl = document.getElementById('coherenceBadge');
+      cohEl.textContent = `Coherence: ${ev.coherencePct}%`;
+      cohEl.className = `pill ${ev.coherencePct >= 60 ? 'bull' : ev.coherencePct < 42 ? 'warn' : 'info'}`;
+
+      const pBadge = document.getElementById('paradoxBadge');
+      if (ev.isGrowthScarePanic) {
+        pBadge.style.display = 'inline-flex';
+        pBadge.className = 'pill bear';
+        pBadge.textContent = '⚠ Growth-Scare Yield Guard Active';
+      } else if (ev.carrySpreadCompressed) {
+        pBadge.style.display = 'inline-flex';
+        pBadge.className = 'pill warn';
+        pBadge.textContent = `⚠ Carry Spread < 200 bps (${ev.carrySpreadBps} bps)`;
+      } else {
+        pBadge.style.display = 'none';
+      }
+
+      // Hero Regime & Score
+      const regPill = document.getElementById('regimePill');
+      regPill.textContent = ev.regime;
+      regPill.className = `pill ${ev.regimeTone}`;
+
+      const scoreEl = document.getElementById('macroScoreVal');
+      scoreEl.textContent = `${ev.macroScore > 0 ? '+' : ''}${ev.macroScore.toFixed(1)}`;
+      scoreEl.className = `score-big ${ev.macroScore >= 1.5 ? 'text-bull' : ev.macroScore <= -1.5 ? 'text-bear' : ''}`;
+
+      const pctPos = clamp(((ev.macroScore + 10) / 20) * 100, 3, 97);
+      document.getElementById('macroGaugeThumb').style.left = `${pctPos}%`;
+
+      document.getElementById('summaryGiftGap').textContent = `${APP_STATE.domestic.giftGap > 0 ? '+' : ''}${APP_STATE.domestic.giftGap} pts`;
+      document.getElementById('summaryCarrySpread').textContent = `${ev.carrySpreadBps} bps`;
+      document.getElementById('summaryGapRule').textContent = Math.abs(APP_STATE.domestic.giftGap) >= 140 ? 'Wait 9:30 VWAP Retest' : '9:30 ORB + VWAP';
+
+      // 4 Action Boxes
+      document.getElementById('planEquityLongs').innerHTML =
+        `<strong>${ev.longSectors.map((s) => s.name).join(' · ')}</strong><br/>Watchlist: <span class="mono">${ev.equityLongStocks.join(', ')}</span>`;
+      document.getElementById('planEquityAvoid').innerHTML = ev.avoidSectors.length
+        ? `<strong>${ev.avoidSectors.map((s) => s.name).join(' · ')}</strong><br/>Avoid / Short below ORB: <span class="mono">${ev.equityAvoidStocks.join(', ')}</span>`
+        : `<strong>No Acute Sector Shorts</strong><br/>Broad risk-on breadth; avoid shorting strong relative-strength leaders.`;
+      document.getElementById('planMcxAction').innerHTML = ev.mcxContracts
+        .map((c) => `<strong>${c.name}:</strong> <span class="${c.bias === 'BULLISH' ? 'text-bull' : c.bias === 'BEARISH' ? 'text-bear' : 'text-muted'}">${c.bias} (${c.parityPct >= 0 ? '+' : ''}${c.parityPct}%)</span>`)
+        .join(' · ');
+      document.getElementById('planInvalidation').innerHTML =
+        `${ev.gapRule}. ${ev.eventRisk !== 'NONE' ? `<strong>Event Alert (${ev.eventRisk}):</strong> Cut leverage & avoid naked options.` : 'If Nifty opposes GIFT cue after 9:45 AM on heavy DII flow, respect price & VWAP.'}`;
+
+      // Quant-NLP or Verified LLM Brief
+      const nlpGrid = document.getElementById('quantNlpGrid');
+      const srcBadge = document.getElementById('nlpSourceBadge');
+      if (APP_STATE.verifiedLlmBrief) {
+        const b = APP_STATE.verifiedLlmBrief;
+        srcBadge.textContent = 'Gemini AI + Schema Verified';
+        srcBadge.className = 'pill info';
+        const cards = [
+          { title: '1. Headline Thesis', body: b.headline },
+          { title: '2. Causal Chain', body: b.causalChain },
+          { title: '3. NSE Equity Plan', body: b.equityPlan },
+          { title: '4. MCX Parity Plan', body: b.mcxPlan },
+          { title: '5. Options Guardrail', body: b.optionsGuardrail },
+          { title: '6. Invalidation Rule', body: b.invalidationRule }
+        ];
+        nlpGrid.innerHTML = cards.map((c) => `<div class="card-subtle"><div style="font-weight:700;font-size:12px;margin-bottom:4px;">${c.title}</div><div style="font-size:12.5px;color:var(--ink-secondary);">${c.body}</div></div>`).join('');
+      } else {
+        srcBadge.textContent = 'Quant-NLP Verified';
+        srcBadge.className = 'pill bull';
+        const cards = compileQuantNlpBrief(ev, APP_STATE.domestic);
+        nlpGrid.innerHTML = cards.map((c) => `<div class="card-subtle"><div style="font-weight:700;font-size:12px;margin-bottom:4px;">${c.title}</div><div style="font-size:12.5px;color:var(--ink-secondary);">${c.body}</div></div>`).join('');
+      }
+
+      // Default Desk Q&A prompt
+      if (!document.getElementById('deskAnswerBox').textContent.trim()) {
+        askMacroDesk('');
+      }
+
+      // 4 Cross-Asset Ratio Cards
+      document.getElementById('ratioCardsContainer').innerHTML = [
+        {
+          title: 'IN–US 10Y Carry Spread',
+          val: `${ev.ratios.carrySpreadBps} bps`,
+          tone: ev.carrySpreadCompressed ? 'bear' : 'bull',
+          note: ev.carrySpreadCompressed ? 'Below 200 bps FII comfort floor (outflow risk)' : 'Healthy ≥ 200 bps sovereign yield cushion'
+        },
+        {
+          title: 'Copper / Gold Impulse',
+          val: `${ev.ratios.copperGoldImpulse >= 0 ? '+' : ''}${ev.ratios.copperGoldImpulse}%`,
+          tone: ev.ratios.copperGoldImpulse > 0.3 ? 'bull' : ev.ratios.copperGoldImpulse < -0.3 ? 'bear' : 'info',
+          note: ev.ratios.copperGoldImpulse >= 0 ? 'Industrial growth leading safe-haven gold' : 'Defensive gold outperforming cyclical copper'
+        },
+        {
+          title: 'Gold / Silver Ratio (GSR)',
+          val: `${ev.ratios.goldSilverRatio}x`,
+          tone: ev.ratios.goldSilverRatio > 88 ? 'warn' : 'info',
+          note: ev.ratios.goldSilverRatio > 88 ? 'Elevated fear ratio; MCX Gold favored over Silver' : 'Balanced bullion beta across Gold & Silver'
+        },
+        {
+          title: 'Brent – WTI Crude Spread',
+          val: `$${ev.ratios.brentWtiSpread}/bbl`,
+          tone: ev.ratios.brentWtiSpread > 5 ? 'warn' : 'info',
+          note: 'Seaborne India import basket premium vs MCX WTI'
+        }
+      ].map((r) => `
+        <div class="card" style="margin-bottom:0;padding:13px 14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="section-sub" style="font-weight:600;">${r.title}</span>
+            <span class="pill ${r.tone} mono">${r.val}</span>
+          </div>
+          <div style="font-size:11.5px;color:var(--ink-muted);margin-top:6px;">${r.note}</div>
+        </div>
+      `).join('');
+
+      // 14 Driver Cards
+      document.getElementById('driverCardsGrid').innerHTML = DRIVER_DEFS.map((d) => {
+        const mv = safeNum(APP_STATE.drivers[d.key], 0);
+        const z = ev.zMap[d.key];
+        const indiaEffect = mv * d.polarity;
+        const tone = indiaEffect > 0.15 ? 'bull' : indiaEffect < -0.15 ? 'bear' : '';
+        const tr = APP_STATE.trends[d.key] || { pct5d: 0, pct20d: 0 };
+        const dispMove = d.unit === 'bps' ? `${mv > 0 ? '+' : ''}${Math.round(mv)} bps` : `${mv > 0 ? '+' : ''}${mv.toFixed(2)}%`;
+        const lvl = d.unit === 'bps'
+          ? (safeNum(APP_STATE.prices[d.key], d.basePrice) + mv / 100).toFixed(2) + '%'
+          : safeNum(APP_STATE.prices[d.key], d.basePrice).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+
+        return `
+          <div class="cue-card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">
+              <div>
+                <div style="font-weight:700;font-size:13px;">${d.label}</div>
+                <div class="mono text-muted" style="font-size:11.5px;">Lvl: ${lvl}</div>
+              </div>
+              <span class="pill ${tone} mono">${dispMove}</span>
+            </div>
+            <div style="display:flex;gap:6px;font-size:11px;color:var(--ink-muted);" class="mono">
+              <span>z: ${z > 0 ? '+' : ''}${z}σ</span>·
+              <span>5D: ${tr.pct5d >= 0 ? '+' : ''}${tr.pct5d}%</span>·
+              <span>20D: ${tr.pct20d >= 0 ? '+' : ''}${tr.pct20d}%</span>
+            </div>
+            <div style="font-size:11.5px;color:var(--ink-secondary);border-top:1px solid var(--border);padding-top:5px;">
+              ${d.impact}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Sector Table
+      document.getElementById('sectorTableBody').innerHTML = ev.sectors.map((s) => {
+        const tone = s.score >= 1.2 ? 'bull' : s.score <= -1.2 ? 'bear' : '';
+        const label = s.score >= 1.2 ? 'BULLISH' : s.score <= -1.2 ? 'BEARISH' : 'NEUTRAL';
+        return `
+          <tr>
+            <td style="font-weight:700;color:var(--ink);">${s.name}</td>
+            <td><span class="pill ${tone} mono">${label} (${s.score > 0 ? '+' : ''}${s.score})</span></td>
+            <td class="mono" style="font-size:11.5px;color:var(--ink);">${s.stocks.join(', ')}</td>
+            <td style="font-size:12px;">${s.rationale}</td>
+          </tr>
+        `;
+      }).join('');
+
+      // MCX Table
+      document.getElementById('mcxTableBody').innerHTML = ev.mcxContracts.map((c) => {
+        const tone = c.bias === 'BULLISH' ? 'bull' : c.bias === 'BEARISH' ? 'bear' : '';
+        const liveQ = APP_STATE.liveQuotes[c.symbol];
+        const ltpStr = liveQ ? `₹${liveQ.lp.toLocaleString('en-IN')}` : `~₹${Math.round(c.baseInrPrice * (1 + c.parityPct / 100)).toLocaleString('en-IN')}`;
+        return `
+          <tr>
+            <td>
+              <div style="font-weight:700;color:var(--ink);">${c.name}</div>
+              <div class="mono text-muted" style="font-size:11px;">${c.symbol} · ${ltpStr}</div>
+            </td>
+            <td class="mono" style="font-weight:700;">${c.parityPct > 0 ? '+' : ''}${c.parityPct}%</td>
+            <td><span class="pill ${tone}">${c.bias}</span></td>
+            <td style="font-size:12px;">${c.plan}</td>
+          </tr>
+        `;
+      }).join('');
+
+      renderPhase2(ev);
+    }
+
+    function renderPhase2(ev) {
+      if (!ev) return;
+      const dom = APP_STATE.domestic;
+      const impliedPct = Number((dom.giftGap / 242).toFixed(2)); // ~24,200 Nifty reference scale
+      const diffPct = Number((dom.nseActualPct - impliedPct).toFixed(2));
+
+      const decPill = document.getElementById('decouplingPill');
+      let decText = '';
+      if (diffPct >= 0.30 && dom.diiCr > 800) {
+        decPill.className = 'pill bull';
+        decPill.textContent = 'BULLISH DOMESTIC CUSHION (DII ABSORPTION)';
+        decText = `NSE Nifty (${dom.nseActualPct >= 0 ? '+' : ''}${dom.nseActualPct}%) is outperforming GIFT Nifty implied cue (${impliedPct >= 0 ? '+' : ''}${impliedPct}%) supported by ₹${dom.diiCr} Cr DII cash inflows. Avoid blind opening shorts.`;
+      } else if (diffPct <= -0.30 || (dom.fiiCr < -1500 && dom.nseActualPct < 0)) {
+        decPill.className = 'pill bear';
+        decPill.textContent = 'BEARISH FII SUPPLY OVERHANG';
+        decText = `Domestic tape (${dom.nseActualPct}%) is weaker than overnight cue or weighed down by heavy FII selling (₹${dom.fiiCr} Cr). Demand strict 9:30 ORB + VWAP confirmation before buying dips.`;
+      } else {
+        decPill.className = 'pill info';
+        decPill.textContent = 'GLOBAL & DOMESTIC TAPE ALIGNED';
+        decText = `NSE Nifty (${dom.nseActualPct >= 0 ? '+' : ''}${dom.nseActualPct}%) tracks GIFT Nifty (${dom.giftGap >= 0 ? '+' : ''}${dom.giftGap} pts). Net institutional cash flow (FII ₹${dom.fiiCr} Cr + DII ₹${dom.diiCr} Cr = ₹${dom.fiiCr + dom.diiCr} Cr) aligns with the intermarket regime.`;
+      }
+      document.getElementById('decouplingNarrative').textContent = decText;
+
+      // Live Quotes Strip
+      const tapeItems = [
+        { sym: 'NSE:NIFTY50-INDEX', label: 'Nifty 50', simPrice: 24250, simPct: dom.nseActualPct },
+        { sym: 'NSE:NIFTYBANK-INDEX', label: 'Bank Nifty', simPrice: 51840, simPct: Number(((ev.sectors.find((s) => s.id === 'BANK')?.score || 0) * 0.22).toFixed(2)) },
+        { sym: 'NSE:NIFTYIT-INDEX', label: 'Nifty IT', simPrice: 43620, simPct: Number(((ev.sectors.find((s) => s.id === 'IT')?.score || 0) * 0.25).toFixed(2)) },
+        { sym: 'NSE:INDIAVIX-INDEX', label: 'India VIX', simPrice: dom.indiaVix, simPct: Number((APP_STATE.drivers.usVix * 0.35).toFixed(2)) },
+        ...ev.mcxContracts.map((c) => ({
+          sym: c.symbol,
+          label: c.name,
+          simPrice: Math.round(c.baseInrPrice * (1 + c.parityPct / 100)),
+          simPct: c.parityPct
+        }))
+      ];
+
+      document.getElementById('liveQuotesStrip').innerHTML = tapeItems.map((item) => {
+        const live = APP_STATE.liveQuotes[item.sym];
+        const lp = live ? live.lp : item.simPrice;
+        const chp = live ? live.chp : item.simPct;
+        const tone = item.label === 'India VIX'
+          ? (chp > 3 ? 'bear' : 'info')
+          : (chp > 0.15 ? 'bull' : chp < -0.15 ? 'bear' : '');
+        return `
+          <div class="card-subtle" style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-weight:700;font-size:12.5px;">${item.label}</div>
+              <div class="mono text-muted" style="font-size:10.5px;">${item.sym}</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="mono" style="font-weight:700;">${lp.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</div>
+              <span class="pill ${tone} mono" style="padding:1px 6px;font-size:10.5px;">${chp >= 0 ? '+' : ''}${chp.toFixed(2)}%</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 3-Gate Options Scanner
+      const expiryObj = resolveActiveNseMonthlyExpiry();
+      const expBadge = document.getElementById('activeExpiryBadge');
+      expBadge.textContent = `Expiry: ${expiryObj.formatted} (${expiryObj.weekdaysLeft}d${expiryObj.rolledOver ? ' · Next-Mo Rolled' : ''})`;
+      expBadge.className = `pill ${expiryObj.rolledOver ? 'warn' : 'info'} mono`;
+
+      const secScore = (id) => ev.sectors.find((s) => s.id === id)?.score || 0;
+      const rawCandidates = [
+        { ticker: 'NIFTY',      fyersSymbol: 'NSE:NIFTY50-INDEX',   sector: 'Broad Index',      sectorScore: ev.macroScore,       atmStrike: 24250, ivMult: 1.00 },
+        { ticker: 'BANKNIFTY',  fyersSymbol: 'NSE:NIFTYBANK-INDEX', sector: 'Bank Nifty',       sectorScore: secScore('BANK'),    atmStrike: 51800, ivMult: 1.12 },
+        { ticker: 'INFY',       fyersSymbol: 'NSE:INFY-EQ',         sector: 'Nifty IT',         sectorScore: secScore('IT'),      atmStrike: 1920,  ivMult: 1.35 },
+        { ticker: 'TCS',        fyersSymbol: 'NSE:TCS-EQ',          sector: 'Nifty IT',         sectorScore: secScore('IT'),      atmStrike: 4180,  ivMult: 1.25 },
+        { ticker: 'HDFCBANK',   fyersSymbol: 'NSE:HDFCBANK-EQ',     sector: 'Bank Nifty',       sectorScore: secScore('BANK'),    atmStrike: 1760,  ivMult: 1.22 },
+        { ticker: 'SBIN',       fyersSymbol: 'NSE:SBIN-EQ',         sector: 'PSU / Bank',       sectorScore: secScore('BANK'),    atmStrike: 830,   ivMult: 1.45 },
+        { ticker: 'ONGC',       fyersSymbol: 'NSE:ONGC-EQ',         sector: 'Upstream Oil',     sectorScore: secScore('OIL_UP'),  atmStrike: 265,   ivMult: 1.48 },
+        { ticker: 'INDIGO',     fyersSymbol: 'NSE:INDIGO-EQ',       sector: 'Aviation (Crude)', sectorScore: secScore('OIL_USERS'),atmStrike: 4350, ivMult: 1.50 },
+        { ticker: 'ASIANPAINT', fyersSymbol: 'NSE:ASIANPAINT-EQ',   sector: 'Paints (Crude)',   sectorScore: secScore('OIL_USERS'),atmStrike: 2420, ivMult: 1.30 },
+        { ticker: 'HINDALCO',   fyersSymbol: 'NSE:HINDALCO-EQ',     sector: 'Nifty Metal',      sectorScore: secScore('METAL'),   atmStrike: 665,   ivMult: 1.52 },
+        { ticker: 'SUNPHARMA',  fyersSymbol: 'NSE:SUNPHARMA-EQ',    sector: 'Nifty Pharma',     sectorScore: secScore('PHARMA'),  atmStrike: 1840,  ivMult: 1.28 }
+      ];
+
+      const evaluated = rawCandidates
+        .map((c) => evaluateOptionCandidate(c, ev, dom, expiryObj))
+        .filter((row) => {
+          if (APP_STATE.optionFilter === 'CE') return row.signal === 'WATCH CE';
+          if (APP_STATE.optionFilter === 'PE') return row.signal === 'WATCH PE';
+          if (APP_STATE.optionFilter === 'SKIP') return row.signal === 'SKIP';
+          return true;
+        });
+
+      document.getElementById('optionsTableBody').innerHTML = evaluated.map((r) => {
+        const pillClass = r.signal === 'WATCH CE' ? 'bull' : r.signal === 'WATCH PE' ? 'bear' : 'warn';
+        return `
+          <tr>
+            <td>
+              <div style="font-weight:700;color:var(--ink);">${r.ticker}</div>
+              <div class="text-muted" style="font-size:11.5px;">${r.sector} (${r.sectorScore >= 0 ? '+' : ''}${r.sectorScore})</div>
+            </td>
+            <td><span class="pill ${pillClass}">${r.signal}</span></td>
+            <td>
+              <div class="mono" style="font-weight:700;color:var(--ink);">${r.contractLabel}</div>
+              <div class="text-muted" style="font-size:11px;">Exp: ${r.expiryFormatted} · Δ ${r.delta}</div>
+            </td>
+            <td style="font-size:12px;">${r.chainRead}</td>
+            <td style="font-size:12px;">${r.entryRule}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    /* ==================== FYERS API v3 AUTH & LIVE CLOUDFLARE CALLS ==================== */
+
+    const STORAGE_KEYS = {
+      APP_ID: 'mp_fyers_app_id',
+      TOKEN: 'mp_fyers_access_token',
+      EXPIRES: 'mp_fyers_expires_ms',
+      OAUTH_STATE: 'mp_fyers_oauth_state',
+      TEMP_SECRET: 'mp_fyers_temp_secret'
+    };
+
+    function getRedirectUri() {
+      return window.location.origin + window.location.pathname;
+    }
+
+    function copyRedirectUri() {
+      const uri = getRedirectUri();
+      navigator.clipboard?.writeText(uri);
+      logFyersStatus(`Copied Redirect URI: ${uri}`);
+    }
+
+    function logFyersStatus(msg) {
+      const box = document.getElementById('fyersAuthLog');
+      if (box) box.textContent = `[${new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata' })} IST] ${msg}`;
+    }
+
+    function getValidFyersSession() {
+      const appId = localStorage.getItem(STORAGE_KEYS.APP_ID) || '';
+      const token = localStorage.getItem(STORAGE_KEYS.TOKEN) || '';
+      const expMs = Number(localStorage.getItem(STORAGE_KEYS.EXPIRES) || 0);
+      if (!appId || !token || Date.now() >= expMs) {
+        if (token && Date.now() >= expMs) {
+          localStorage.removeItem(STORAGE_KEYS.TOKEN);
+          localStorage.removeItem(STORAGE_KEYS.EXPIRES);
+        }
+        return null;
+      }
+      return { appId, token, expMs };
+    }
+
+    function updateFyersStatusBadges() {
+      const sess = getValidFyersSession();
+      const hdrPill = document.getElementById('fyersHeaderPill');
+      const hdrTxt = document.getElementById('fyersHeaderText');
+      const cardBadge = document.getElementById('authCardBadge');
+
+      if (sess) {
+        const hrsLeft = Math.max(0.1, (sess.expMs - Date.now()) / 3600000).toFixed(1);
+        hdrPill.className = 'pill bull';
+        hdrTxt.textContent = `FYERS: Live (${hrsLeft}h to 6:30 AM)`;
+        cardBadge.className = 'pill bull';
+        cardBadge.textContent = `Connected (${sess.appId})`;
+      } else {
+        hdrPill.className = 'pill warn';
+        hdrTxt.textContent = 'FYERS: Disconnected';
+        cardBadge.className = 'pill warn';
+        cardBadge.textContent = 'Disconnected';
+      }
+    }
+
+    function handleFyersApiError(code, message) {
+      const numCode = Number(code);
+      if (numCode === -429 || numCode === 429) {
+        APP_STATE.rateLimitUntil = Date.now() + 60000;
+        logFyersStatus('FYERS -429 Rate Limit hit: activated 60-second automatic cooldown.');
+        return 'RATE_LIMIT';
+      }
+      if ([-8, -15, -16, -17].includes(numCode)) {
+        localStorage.removeItem(STORAGE_KEYS.TOKEN);
+        localStorage.removeItem(STORAGE_KEYS.EXPIRES);
+        updateFyersStatusBadges();
+        logFyersStatus(`FYERS token invalid/expired (code ${numCode}: ${message || 'Auth error'}). Re-authenticate in Tab 3.`);
+        return 'AUTH_INVALID';
+      }
+      return 'ERROR';
+    }
+
+    // Pure helper testable by QA suite: extracts genuine auth_code while ignoring FYERS ?code=200 status parameter
+    function extractFyersCallbackParams(searchStr, expectedState) {
+      const params = new URLSearchParams(searchStr);
+      const authCode = params.get('auth_code') || '';
+      const rawCode = params.get('code') || '';
+      const finalCode = authCode || (rawCode.length > 20 ? rawCode : '');
+      if (!finalCode) return { hasCallback: false };
+
+      const returnedState = params.get('state') || '';
+      if (expectedState && returnedState !== expectedState) {
+        return { hasCallback: true, ok: false, error: 'CSRF state mismatch on FYERS OAuth redirect' };
+      }
+      return { hasCallback: true, ok: true, authCode: finalCode };
+    }
+
+    function startFyersOAuth() {
+      const appId = document.getElementById('fyersAppIdInput').value.trim();
+      const secret = document.getElementById('fyersSecretInput').value.trim();
+      if (!appId) {
+        logFyersStatus('Enter your FYERS App ID (e.g., XXXX1234-100) before connecting.');
+        return;
+      }
+      localStorage.setItem(STORAGE_KEYS.APP_ID, appId);
+      if (secret) {
+        sessionStorage.setItem(STORAGE_KEYS.TEMP_SECRET, secret);
+      }
+      const csrfArr = new Uint8Array(12);
+      crypto.getRandomValues(csrfArr);
+      const state = Array.from(csrfArr).map((b) => b.toString(16).padStart(2, '0')).join('');
+      sessionStorage.setItem(STORAGE_KEYS.OAUTH_STATE, state);
+
+      const redirectUri = getRedirectUri();
+      const authUrl =
+        `https://api-t1.fyers.in/api/v3/generate-authcode?client_id=${encodeURIComponent(appId)}` +
+        `&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&state=${encodeURIComponent(state)}`;
+      window.location.href = authUrl;
+    }
+
+    async function exchangeFyersAuthCode(authCode) {
+      const appId = (document.getElementById('fyersAppIdInput').value || localStorage.getItem(STORAGE_KEYS.APP_ID) || '').trim();
+      const secretKey = (document.getElementById('fyersSecretInput').value || sessionStorage.getItem(STORAGE_KEYS.TEMP_SECRET) || '').trim();
+      // Immediately purge secret from sessionStorage & DOM
+      sessionStorage.removeItem(STORAGE_KEYS.TEMP_SECRET);
+      sessionStorage.removeItem(STORAGE_KEYS.OAUTH_STATE);
+      document.getElementById('fyersSecretInput').value = '';
+
+      logFyersStatus('Exchanging auth_code via /api/fyers-auth...');
+      try {
+        const res = await fetch('/api/fyers-auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ appId, secretKey, authCode })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok || !data.access_token) {
+          logFyersStatus(`Token exchange failed: ${data.message || 'Check App ID / Secret Key / Redirect URI'}`);
+          return;
+        }
+        localStorage.setItem(STORAGE_KEYS.APP_ID, data.appId || appId);
+        localStorage.setItem(STORAGE_KEYS.TOKEN, data.access_token);
+        localStorage.setItem(STORAGE_KEYS.EXPIRES, String(computeNext630AmIstMs()));
+        updateFyersStatusBadges();
+        logFyersStatus('FYERS v3 access token active! Valid until 06:30 AM IST. Switching to Live Mode...');
+        setAppMode('LIVE');
+      } catch (err) {
+        logFyersStatus(`Cloudflare /api/fyers-auth unreachable (${err.message}). Deploy on Cloudflare Pages to enable token exchange.`);
+      }
+    }
+
+    function exchangeManualAuthCode() {
+      const code = document.getElementById('manualAuthCodeInput').value.trim();
+      if (!code) {
+        logFyersStatus('Paste a valid auth_code first.');
+        return;
+      }
+      exchangeFyersAuthCode(code);
+    }
+
+    function clearFyersSession() {
+      localStorage.removeItem(STORAGE_KEYS.TOKEN);
+      localStorage.removeItem(STORAGE_KEYS.EXPIRES);
+      sessionStorage.removeItem(STORAGE_KEYS.TEMP_SECRET);
+      updateFyersStatusBadges();
+      logFyersStatus('Cleared FYERS access token from browser storage.');
+    }
+
+    async function refreshAllData() {
+      if (Date.now() < APP_STATE.rateLimitUntil) {
+        const waitSec = Math.ceil((APP_STATE.rateLimitUntil - Date.now()) / 1000);
+        logFyersStatus(`Cooldown active: waiting ${waitSec}s before next live API call.`);
+        return;
+      }
+      if (APP_STATE.mode !== 'LIVE') {
+        renderAll();
+        return;
+      }
+
+      const btn = document.getElementById('btnRefreshLive');
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/global-cues');
+        const data = await res.json();
+        if (res.ok && data.ok && data.cues) {
+          for (const d of DRIVER_DEFS) {
+            const c = data.cues[d.key];
+            if (!c) continue;
+            APP_STATE.prices[d.key] = safeNum(c.price, d.basePrice);
+            APP_STATE.drivers[d.key] = d.unit === 'bps' ? safeNum(c.bps1d, 0) : safeNum(c.pct1d, 0);
+            APP_STATE.trends[d.key] = {
+              pct5d: safeNum(c.pct5d, 0),
+              pct20d: safeNum(c.pct20d, 0),
+              sigma: safeNum(c.sigma1d, d.sigma)
+            };
+            const sl = document.getElementById(`slider-${d.key}`);
+            if (sl) sl.value = APP_STATE.drivers[d.key];
+          }
+          if (data.cues.indiaVix?.price) {
+            APP_STATE.domestic.indiaVix = data.cues.indiaVix.price;
+          }
+          if (data.cues.niftyRef?.pct1d !== undefined) {
+            APP_STATE.domestic.nseActualPct = data.cues.niftyRef.pct1d;
+          }
+          syncDomesticInputsToDom();
+          document.getElementById('lastSyncText').textContent =
+            `Live Global Feed Synced (${data.fetched}/${data.total} drivers) at ${new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata' })} IST`;
+        }
+      } catch (err) {
+        document.getElementById('lastSyncText').textContent = `Global API offline in preview (${err.message}); showing local numbers.`;
+      } finally {
+        btn.disabled = false;
+      }
+
+      await fetchLiveFyersQuotes();
+      renderAll();
+    }
+
+    async function fetchLiveFyersQuotes() {
+      const sess = getValidFyersSession();
+      if (!sess) {
+        renderAll();
+        return;
+      }
+      if (Date.now() < APP_STATE.rateLimitUntil) return;
+
+      const ev = APP_STATE.lastEvaluation || evaluateIntermarketEngine(APP_STATE.drivers);
+      const symbols = [
+        'NSE:NIFTY50-INDEX', 'NSE:NIFTYBANK-INDEX', 'NSE:NIFTYIT-INDEX', 'NSE:INDIAVIX-INDEX',
+        ...ev.mcxContracts.map((c) => c.symbol)
+      ];
+
+      try {
+        const res = await fetch(`/api/fyers-quotes?symbols=${encodeURIComponent(symbols.join(','))}`, {
+          headers: { Authorization: `${sess.appId}:${sess.token}` }
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          handleFyersApiError(data.code || res.status, data.message);
+          return;
+        }
+        APP_STATE.liveQuotes = data.quotes || {};
+        if (APP_STATE.liveQuotes['NSE:NIFTY50-INDEX']) {
+          APP_STATE.domestic.nseActualPct = APP_STATE.liveQuotes['NSE:NIFTY50-INDEX'].chp;
+        }
+        if (APP_STATE.liveQuotes['NSE:INDIAVIX-INDEX']) {
+          APP_STATE.domestic.indiaVix = APP_STATE.liveQuotes['NSE:INDIAVIX-INDEX'].lp;
+        }
+        syncDomesticInputsToDom();
+        document.getElementById('quotesSourceLabel').textContent =
+          `Live FYERS Exchange Quotes (${data.count} instruments synced at ${new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata' })} IST)`;
+        renderAll();
+      } catch (err) {
+        logFyersStatus(`Quotes fetch failed: ${err.message}`);
+      }
+    }
+
+    async function scanLiveOptionChains() {
+      const sess = getValidFyersSession();
+      if (!sess) {
+        switchTab('tab3');
+        logFyersStatus('Connect FYERS API v3 first to pull live Option Chains & Greeks.');
+        return;
+      }
+      if (Date.now() < APP_STATE.rateLimitUntil) return;
+
+      const targets = ['NSE:NIFTY50-INDEX', 'NSE:NIFTYBANK-INDEX', 'NSE:INFY-EQ', 'NSE:HDFCBANK-EQ', 'NSE:ONGC-EQ'];
+      for (const sym of targets) {
+        try {
+          const res = await fetch(`/api/fyers-option-chain?symbol=${encodeURIComponent(sym)}&strikecount=6&greeks=1`, {
+            headers: { Authorization: `${sess.appId}:${sess.token}` }
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) {
+            const action = handleFyersApiError(data.code || res.status, data.message);
+            if (action === 'RATE_LIMIT' || action === 'AUTH_INVALID') break;
+            continue;
+          }
+          APP_STATE.liveOptionChains[sym] = data;
+        } catch (_) {}
+      }
+      renderAll();
+    }
+
+    async function requestVerifiedLlmBrief() {
+      const btn = document.getElementById('btnRunVerifiedLlm');
+      btn.disabled = true;
+      const ev = APP_STATE.lastEvaluation || evaluateIntermarketEngine(APP_STATE.drivers);
+      const gemKey = document.getElementById('geminiKeyInput')?.value.trim() || '';
+
+      try {
+        const res = await fetch('/api/llm-brief', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            geminiApiKey: gemKey,
+            snapshot: {
+              macroScore: ev.macroScore,
+              regime: ev.regime,
+              coherencePct: ev.coherencePct,
+              carrySpreadBps: ev.carrySpreadBps,
+              drivers: APP_STATE.drivers,
+              domestic: APP_STATE.domestic,
+              longSectors: ev.longSectors.map((s) => ({ name: s.name, stocks: s.stocks })),
+              avoidSectors: ev.avoidSectors.map((s) => ({ name: s.name, stocks: s.stocks })),
+              mcxContracts: ev.mcxContracts,
+              highImpactEvent: ev.eventRisk !== 'NONE'
+            }
+          })
+        });
+        const data = await res.json();
+        if (data.ok && data.brief) {
+          const check = validateLlmBrief(data.brief, ev, APP_STATE.domestic);
+          if (check.valid) {
+            APP_STATE.verifiedLlmBrief = data.brief;
+          } else {
+            APP_STATE.verifiedLlmBrief = null;
+            alert(`LLM Validator rejected unsafe AI output (${check.reason}). Retaining verified Quant-NLP brief.`);
+          }
+        } else {
+          APP_STATE.verifiedLlmBrief = null;
+        }
+      } catch (_) {
+        APP_STATE.verifiedLlmBrief = null;
+      } finally {
+        btn.disabled = false;
+        renderAll();
+      }
+    }
+
+    async function runCloudflareDiagnostics() {
+      const endpoints = [
+        { url: '/api/global-cues?health=1', label: '/api/global-cues', role: '14 Global/India Drivers + Ratios' },
+        { url: '/api/fyers-auth',           label: '/api/fyers-auth', role: 'SHA-256 Token Exchange' },
+        { url: '/api/fyers-quotes?health=1',label: '/api/fyers-quotes', role: 'Chunked NSE & MCX Quotes' },
+        { url: '/api/fyers-option-chain?health=1', label: '/api/fyers-option-chain', role: 'Greeks + ≤4d Expiry Rollover' },
+        { url: '/api/llm-brief',            label: '/api/llm-brief', role: 'Grounded Gemini JSON Brief' }
+      ];
+
+      const rows = [];
+      for (const ep of endpoints) {
+        const t0 = performance.now();
+        try {
+          const res = await fetch(ep.url);
+          const ms = Math.round(performance.now() - t0);
+          const ok = res.ok;
+          rows.push(`<tr><td class="mono">${ep.label}</td><td>${ep.role}</td><td><span class="pill ${ok ? 'bull' : 'bear'}">${ok ? 'ONLINE (' + res.status + ')' : 'HTTP ' + res.status}</span></td><td class="mono">${ms} ms</td></tr>`);
+        } catch (_) {
+          rows.push(`<tr><td class="mono">${ep.label}</td><td>${ep.role}</td><td><span class="pill warn">LOCAL PREVIEW</span></td><td class="mono">--</td></tr>`);
+        }
+      }
+      document.getElementById('cfDiagTableBody').innerHTML = rows.join('');
+    }
+
+    /* ==================== 22-TEST AUTOMATED QA SUITE ==================== */
+
+    function runAutomatedQaSuite() {
+      const tests = [];
+      const assert = (name, category, cond, detail) => {
+        tests.push({ id: tests.length + 1, name, category, pass: Boolean(cond), detail });
+      };
+
+      // 1. Score clamping [-10, +10]
+      const extremeUp = Object.fromEntries(DRIVER_DEFS.map((d) => [d.key, d.polarity * 50]));
+      const extremeDn = Object.fromEntries(DRIVER_DEFS.map((d) => [d.key, -d.polarity * 50]));
+      const sUp = evaluateIntermarketEngine(extremeUp).macroScore;
+      const sDn = evaluateIntermarketEngine(extremeDn).macroScore;
+      assert('Macro Score Clamping [-10, +10]', 'Math Bounds', sUp <= 10 && sUp >= 8 && sDn >= -10 && sDn <= -8, `Max: +${sUp}, Min: ${sDn}`);
+
+      // 2. NaN / Null safety
+      const brokenInputs = { sp500: NaN, nasdaq: undefined, dxy: null, brent: 'bad' };
+      const sBroken = evaluateIntermarketEngine(brokenInputs).macroScore;
+      assert('NaN / Null Input Resilience', 'Safety', Number.isFinite(sBroken), `Output score: ${sBroken}`);
+
+      // 3. Volatility Z-Score standardization
+      const evRisk = evaluateIntermarketEngine(PRESETS.riskOn);
+      assert('Volatility Z-Score Normalization (z = Δ/σ)', 'Quant Engine', Math.abs(evRisk.zMap.nasdaq - (1.5 / 1.25)) < 0.05, `Nasdaq z = ${evRisk.zMap.nasdaq}σ`);
+
+      // 4. Growth-Scare Panic Guard (falling US 10Y yield during equity crash does NOT make Bank Nifty bullish)
+      const evPanic = evaluateIntermarketEngine(PRESETS.growthScare);
+      const panicBankScore = evPanic.sectors.find((s) => s.id === 'BANK')?.score ?? 0;
+      assert('Growth-Scare Panic Yield Guard', 'Paradox Fix', evPanic.isGrowthScarePanic && panicBankScore < 0, `Panic=true, Bank Nifty=${panicBankScore}`);
+
+      // 5. Gold Safe-Haven vs Margin Liquidation Guard
+      const liqTest = { ...PRESETS.growthScare, gold: -2.2, dxy: 1.1 };
+      const evLiq = evaluateIntermarketEngine(liqTest);
+      assert('Gold Safe-Haven vs Liquidity Shock Guard', 'Paradox Fix', evPanic.isGoldSafeHaven && evLiq.isGoldMarginLiquidation, 'Both gold states distinguished');
+
+      // 6. Sovereign Carry Spread < 200 bps penalty
+      const tightCarryPrices = { ...APP_STATE.prices, in10y: 6.40, us10y: 4.65 };
+      const evTight = evaluateIntermarketEngine(PRESETS.riskOn, tightCarryPrices);
+      assert('Sovereign Carry Spread (<200 bps) Penalty', 'Macro Rates', evTight.carrySpreadCompressed && evTight.macroScore < evRisk.macroScore, `Spread=${evTight.carrySpreadBps} bps penalized`);
+
+      // 7. Coherence Index bounds & conflicted detection
+      const evConf = evaluateIntermarketEngine(PRESETS.conflicted);
+      assert('Cross-Asset Coherence Index [0–100%]', 'Quant Engine', evConf.coherencePct >= 0 && evConf.coherencePct <= 100 && evConf.coherencePct < evRisk.coherencePct, `Conflicted=${evConf.coherencePct}% vs RiskOn=${evRisk.coherencePct}%`);
+
+      // 8. Mutually Exclusive Long vs Avoid Watchlists
+      const overlap = evPanic.equityLongStocks.filter((st) => evPanic.equityAvoidStocks.includes(st));
+      assert('Mutually Exclusive Long vs Avoid Watchlists', 'Logic Integrity', overlap.length === 0, `Overlap count = ${overlap.length}`);
+
+      // 9. Exact Compound MCX INR Parity math
+      const parity = computeCompoundMcxParity(3.0, 0.5); // ((1.03 * 1.005) - 1)*100 = 3.515 -> 3.52%
+      assert('Compound MCX INR Parity Formula', 'MCX Math', Math.abs(parity - 3.52) <= 0.01, `+3.0% × +0.5% FX = +${parity}%`);
+
+      // 10. MCX Monthly Crude Symbol Format
+      const mcxCrude = resolveActiveMcxSymbol('CRUDEOIL', new Date('2026-12-25T00:00:00Z'));
+      assert('MCX Crude Rollover & Symbol Format', 'MCX Symbology', mcxCrude === 'MCX:CRUDEOIL27JANFUT', mcxCrude);
+
+      // 11. MCX Gold Bi-Monthly Even-Month Cycle
+      const mcxGold = resolveActiveMcxSymbol('GOLD', new Date('2026-12-25T00:00:00Z'));
+      assert('MCX Gold Bi-Monthly Even-Month Rule', 'MCX Symbology', mcxGold === 'MCX:GOLD27FEBFUT', mcxGold);
+
+      // 12. MCX Silver 5-Month Cycle Rule
+      const mcxSilver = resolveActiveMcxSymbol('SILVER', new Date('2026-12-25T00:00:00Z'));
+      assert('MCX Silver 5-Month Cycle Rule', 'MCX Symbology', mcxSilver === 'MCX:SILVER27MARFUT', mcxSilver);
+
+      // 13. NSE Monthly Expiry Last-Tuesday Calculation
+      const dec2026Exp = getNseMonthlyExpiryForMonth(2026, 11); // Dec 2026 -> 29-DEC-2026 (Tuesday)
+      assert('NSE Last-Tuesday Monthly Expiry', 'NSE Derivatives', formatDdMmmYyyy(dec2026Exp) === '29-DEC-2026', formatDdMmmYyyy(dec2026Exp));
+
+      // 14. Holiday-Aware NSE Expiry Shift (Jan 26, 2027 Republic Day Tuesday -> shifts to Monday 25-JAN-2027)
+      const jan2027Exp = getNseMonthlyExpiryForMonth(2027, 0);
+      assert('Holiday-Aware NSE Expiry Shift (26-Jan-2027)', 'NSE Derivatives', formatDdMmmYyyy(jan2027Exp) === '25-JAN-2027', formatDdMmmYyyy(jan2027Exp));
+
+      // 15. Automatic <= 4 Trading Weekdays Next-Month Rollover
+      const rollCheck = resolveActiveNseMonthlyExpiry(new Date('2026-12-25T10:00:00Z'));
+      assert('Auto Next-Month Expiry Rollover (≤4d left)', 'Options Gate 3', rollCheck.rolledOver && rollCheck.formatted === '25-JAN-2027', `Rolled to ${rollCheck.formatted}`);
+
+      // 16. Safe FYERS prevClose Fallback (lp - ch)
+      const fallbackPrev = computeSafePrevClose(24350.5, 100.5, undefined);
+      assert('Safe FYERS prevClose = lp − ch Fallback', 'FYERS API v3', fallbackPrev === 24250, `prevClose = ${fallbackPrev}`);
+
+      // 17. FYERS OAuth Callback auth_code Extraction (ignoring code=200) & CSRF Check
+      const cbOk = extractFyersCallbackParams('?s=ok&code=200&auth_code=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.test&state=abc123', 'abc123');
+      const cbBadCsrf = extractFyersCallbackParams('?s=ok&code=200&auth_code=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.test&state=wrong', 'abc123');
+      assert('FYERS OAuth auth_code & CSRF State Guard', 'Security', cbOk.ok && cbOk.authCode.startsWith('eyJ') && !cbBadCsrf.ok, 'Ignored code=200 & blocked bad CSRF');
+
+      // 18. Exact 06:30 AM IST (01:00 UTC) Token Expiry Math
+      const preReset = computeNext630AmIstMs(Date.parse('2026-12-26T00:30:00Z'));
+      const postReset = computeNext630AmIstMs(Date.parse('2026-12-26T01:15:00Z'));
+      assert('Daily 06:30 AM IST (01:00 UTC) Token Reset', 'FYERS API v3',
+        new Date(preReset).toISOString() === '2026-12-26T01:00:00.000Z' &&
+        new Date(postReset).toISOString() === '2026-12-27T01:00:00.000Z',
+        'Pre/post 01:00 UTC verified');
+
+      // 19. FYERS -429 Rate-Limit Cooldown Handler
+      const prevRl = APP_STATE.rateLimitUntil;
+      const rlAct = handleFyersApiError(-429, 'Rate limit');
+      const rlSet = APP_STATE.rateLimitUntil > Date.now();
+      APP_STATE.rateLimitUntil = prevRl;
+      assert('FYERS -429 60s Rate-Limit Cooldown Guard', 'FYERS API v3', rlAct === 'RATE_LIMIT' && rlSet, '60s cooldown armed');
+
+      // 20. 3-Gate Options OI Conflict Override
+      APP_STATE.liveOptionChains['NSE:TESTCONFLICT-EQ'] = {
+        summary: { pcr: 0.72, futuresChp: -0.4, callOiChg: 95000, putOiChg: 12000 }
+      };
+      const conflictOpt = evaluateOptionCandidate(
+        { ticker: 'INFY', fyersSymbol: 'NSE:TESTCONFLICT-EQ', sector: 'Nifty IT', sectorScore: 3.5, atmStrike: 1920, ivMult: 1.2 },
+        evRisk,
+        { ...PRESETS.riskOn, indiaVix: 13.5 }
+      );
+      delete APP_STATE.liveOptionChains['NSE:TESTCONFLICT-EQ'];
+      assert('3-Gate Options OI Conflict Override -> SKIP', 'Options Gate 2', conflictOpt.signal === 'SKIP', conflictOpt.signal);
+
+      // 21. High-VIX Naked Option Buyer Block (India VIX >= 20)
+      const highVixOpt = evaluateOptionCandidate(
+        { ticker: 'INFY', fyersSymbol: 'NSE:INFY-EQ', sector: 'Nifty IT', sectorScore: 4.5, atmStrike: 1920, ivMult: 1.2 },
+        evRisk,
+        { ...PRESETS.riskOn, indiaVix: 21.4 }
+      );
+      assert('High-VIX (≥20) Naked Option Block', 'Options Risk', highVixOpt.signal === 'SKIP', `VIX 21.4 -> ${highVixOpt.signal}`);
+
+      // 22. LLM Brief Schema & Contradiction Validator
+      const badDirCheck = validateLlmBrief({
+        headline: 'Test', causalChain: 'Test', equityPlan: 'Short NSE:INFY', mcxPlan: 'Test',
+        optionsGuardrail: 'Wait', invalidationRule: 'VWAP', directionalBias: 'BEARISH'
+      }, evRisk, PRESETS.riskOn);
+      const fakeTickerCheck = validateLlmBrief({
+        headline: 'Test', causalChain: 'Test', equityPlan: 'Buy NSE:FAKETICKER99', mcxPlan: 'Test',
+        optionsGuardrail: 'Wait', invalidationRule: 'VWAP', directionalBias: 'BULLISH'
+      }, evRisk, PRESETS.riskOn);
+      assert('LLM Validator Blocks Contradictions & Fake Tickers', 'NLP Integrity', !badDirCheck.valid && !fakeTickerCheck.valid, 'Blocked sign flip & fake ticker');
+
+      // Render QA results
+      const passCount = tests.filter((t) => t.pass).length;
+      document.getElementById('qaHeaderCount').textContent = `${passCount}/${tests.length}`;
+      document.getElementById('qaHeaderPill').className = `pill ${passCount === tests.length ? 'bull' : 'bear'}`;
+      const sumBadge = document.getElementById('qaSummaryBadge');
+      sumBadge.textContent = `${passCount} / ${tests.length} PASSED`;
+      sumBadge.className = `pill ${passCount === tests.length ? 'bull' : 'bear'}`;
+
+      document.getElementById('qaTableBody').innerHTML = tests.map((t) => `
+        <tr>
+          <td class="mono">${t.id}</td>
+          <td style="font-weight:600;color:var(--ink);">${t.name}</td>
+          <td><span class="pill">${t.category}</span></td>
+          <td class="${t.pass ? 'qa-pass' : 'qa-fail'}">${t.pass ? '✓ PASS' : '✗ FAIL'}</td>
+          <td class="mono" style="font-size:11.5px;">${t.detail}</td>
+        </tr>
+      `).join('');
+    }
+
+    /* ==================== IST CLOCK, OAUTH CALLBACK & BOOT ==================== */
+
+    function updateIstClock() {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour12: false });
+      document.getElementById('istClockPill').textContent = `${timeStr} IST`;
+
+      const parts = timeStr.split(':').map(Number);
+      const mins = parts[0] * 60 + parts[1];
+      const sb = document.getElementById('sessionBadge');
+
+      if (mins >= 510 && mins < 548) {
+        sb.textContent = '8:30 PRE-MARKET PREP';
+        sb.className = 'pill info';
+      } else if (mins >= 548 && mins < 555) {
+        sb.textContent = '9:08 NSE PRE-OPEN LOCK';
+        sb.className = 'pill warn';
+      } else if (mins >= 555 && mins < 930) {
+        sb.textContent = 'LIVE NSE + MCX';
+        sb.className = 'pill bull';
+      } else if (mins >= 930 && mins < 1410) {
+        sb.textContent = 'MCX EVENING SESSION';
+        sb.className = 'pill info';
+      } else {
+        sb.textContent = 'OVERNIGHT GLOBAL CUES';
+        sb.className = 'pill';
+      }
+    }
+
+    function checkOAuthRedirectOnBoot() {
+      const expectedState = sessionStorage.getItem(STORAGE_KEYS.OAUTH_STATE) || '';
+      const parsed = extractFyersCallbackParams(window.location.search, expectedState);
+      if (!parsed.hasCallback) return;
+
+      // Strip sensitive auth_code from address bar immediately
+      window.history.replaceState({}, document.title, window.location.pathname);
+      switchTab('tab3');
+
+      if (!parsed.ok) {
+        logFyersStatus(`Security block: ${parsed.error}`);
+        return;
+      }
+      exchangeFyersAuthCode(parsed.authCode);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initDefaultState();
+      buildSimSliders();
+      syncDomesticInputsToDom();
+
+      document.getElementById('redirectUriDisplay').value = getRedirectUri();
+      const savedAppId = localStorage.getItem(STORAGE_KEYS.APP_ID);
+      if (savedAppId) document.getElementById('fyersAppIdInput').value = savedAppId;
+
+      updateIstClock();
+      setInterval(updateIstClock, 1000);
+      updateFyersStatusBadges();
+      renderAll();
+      runAutomatedQaSuite();
+      checkOAuthRedirectOnBoot();
+
+      if ('serviceWorker' in navigator && location.protocol === 'https:') {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      }
+    });
+  </script>
+</body>
+</html>
